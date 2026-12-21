@@ -1,21 +1,31 @@
-import React, { useCallback, useEffect, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   ChevronLeft,
   ChevronRight,
   CloudRain,
+  Code2,
   Compass,
-  GitCompare,
+  FileText,
+  LocateFixed,
   Map as MapIcon,
-  MessageSquare,
   Pause,
   Play,
-  ShieldAlert,
+  RotateCcw,
+  SlidersHorizontal,
+  Sparkles,
+  Users,
   X,
+  Zap,
 } from "lucide-react";
+import { BeforeAfterView } from "./BeforeAfterView";
+import { InvestigationView } from "./InvestigationView";
 import { MasterplanCanvas } from "./MasterplanScene";
+import { OsmContextDrawer } from "./OsmContextDrawer";
+import { ResidentsDrawer } from "./ResidentsDrawer";
 import type {
+  ApprovePayload,
   CameraPreset,
-  CompareData,
+  InvestigatePayload,
   MPBuilding,
   MPDrainCell,
   MPResident,
@@ -24,9 +34,54 @@ import type {
   SimSnapshot,
   TimeKey,
   WeatherKey,
+  WorkflowStage,
 } from "./types";
 
 const API = (import.meta.env.VITE_API_BASE_URL as string) || "http://127.0.0.1:8000/api/v1";
+
+interface LiveThoughtDecision {
+  id: number;
+  sim_day: number;
+  time_label: string;
+  weather: string;
+  resident_id: string;
+  resident_name: string;
+  resident_role: string;
+  house_no: string;
+  job: string;
+  lifestyle: string;
+  color: string;
+  chosen_action: string;
+  chosen_route: string;
+  mood: string;
+  reason: string;
+  reported_to_parent: boolean;
+  llm_provider: string;
+  water_depth_m: number;
+  delay_min: number;
+  sim_status: string;
+  wave?: number;
+  peer_alert_received?: string;
+  raw_prompt?: string;
+  raw_response?: string;
+  memory_reads: number;
+  latency_ms: number;
+  focus_x: number;
+  focus_z: number;
+}
+
+interface ThinkAllBatch {
+  sim_day: number;
+  weather: string;
+  rain_mm_hr: number;
+  peak_depth_m: number;
+  elapsed_total_ms: number;
+  agent_count: number;
+  live_llm_count: number;
+  fallback_count: number;
+  reported_count: number;
+  decisions: LiveThoughtDecision[];
+}
 
 type InspectSelection =
   | { kind: "building"; data: MPBuilding }
@@ -35,57 +90,75 @@ type InspectSelection =
   | { kind: "resident"; data: MPResident }
   | null;
 
-interface Props {
-  onOpenCityGIS: () => void;
-}
+type ScreenTab = "city" | "investigation" | "compare" | "citizens";
 
-export const CrashTestApp: React.FC<Props> = ({ onOpenCityGIS }) => {
+export const CrashTestApp: React.FC = () => {
   const [masterplan, setMasterplan] = useState<MasterplanData | null>(null);
-  const [snapshot, setSnapshot] = useState<SimSnapshot | null>(null);
-  const [designId, setDesignId] = useState<"design_a" | "design_b">("design_a");
+  const [baselineSim, setBaselineSim] = useState<SimSnapshot | null>(null);
+  const [approvedSim, setApprovedSim] = useState<SimSnapshot | null>(null);
+  const [extremeSim, setExtremeSim] = useState<SimSnapshot | null>(null);
+  const [showingExtreme, setShowingExtreme] = useState(false);
+
+  // Clean 4-Screen Linear Spine (ZERO simultaneous colliding drawers!)
+  const [activeTab, setActiveTab] = useState<ScreenTab>("city");
+  const [workflowStage, setWorkflowStage] = useState<WorkflowStage>("CRASH_TEST");
+
   const [weather, setWeather] = useState<WeatherKey>("monsoon");
-  const [timeOfDay, setTimeOfDay] = useState<TimeKey>("morning");
+  const [timeOfDay, setTimeOfDay] = useState<TimeKey>("evening");
   const [blockedRoads, setBlockedRoads] = useState<string[]>([]);
+  const [stormMinute, setStormMinute] = useState(35); // Start synced at real monsoon peak!
+  const [stormPlaying, setStormPlaying] = useState(false);
+
+  const [controlsOpen, setControlsOpen] = useState(false);
+  const [osmOpen, setOsmOpen] = useState(false);
+  const [rawProofOpen, setRawProofOpen] = useState(false);
+  const [citizensFocusId, setCitizensFocusId] = useState<string | null>(null);
+  const [lifeCount, setLifeCount] = useState(0);
+
+  // Strictly session-only locked-camera WebGL captures (NEVER show stale cached B3!)
+  const [sessionBeforeImg, setSessionBeforeImg] = useState<string | null>(null);
+  const [sessionAfterImg, setSessionAfterImg] = useState<string | null>(null);
+  const [snapShowcaseSeq, setSnapShowcaseSeq] = useState(0);
+
+  // Live 2-wave multi-agent thinking + physical actions
+  const [thinkBatch, setThinkBatch] = useState<ThinkAllBatch | null>(null);
+  const [thinkBusy, setThinkBusy] = useState(false);
+  const [followIdx, setFollowIdx] = useState(0);
+  const [autoFollow, setAutoFollow] = useState(false);
+
   const [cameraPreset, setCameraPreset] = useState<CameraPreset>("masterplan");
   const [cameraTrigger, setCameraTrigger] = useState(0);
-  const [simPlaying, setSimPlaying] = useState(true);
-  const [simSpeed, setSimSpeed] = useState(1);
-
-  const [incidentIdx, setIncidentIdx] = useState(0);
+  const [agentCamTarget, setAgentCamTarget] = useState<{ x: number; z: number; zoom?: string } | null>(null);
   const [selection, setSelection] = useState<InspectSelection>(null);
-  const [voiceQuote, setVoiceQuote] = useState<{ text: string; provider: string; who: string } | null>(null);
-  const [voiceBusy, setVoiceBusy] = useState(false);
 
-  const [compareOpen, setCompareOpen] = useState(false);
-  const [compareData, setCompareData] = useState<CompareData | null>(null);
+  const [investigateData, setInvestigateData] = useState<InvestigatePayload | null>(null);
+  const [approveData, setApproveData] = useState<ApprovePayload | null>(null);
+  const [aiBusy, setAiBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
 
-  // Load masterplan blueprint once
+  // Initial clean load: wipe stale cached snapshots so Reports is 100% honest per session!
   useEffect(() => {
+    fetch(`${API}/reports/snapshots`, { method: "DELETE" }).catch(() => undefined);
     fetch(`${API}/masterplan`)
       .then((r) => r.json())
       .then((d: MasterplanData) => setMasterplan(d))
       .catch((e) => setErr(`Backend unreachable: ${e.message}`));
+    fetch(`${API}/life/log?limit=100`)
+      .then((r) => r.json())
+      .then((d) => setLifeCount(d.count || 0))
+      .catch(() => undefined);
   }, []);
 
-  // Re-run deterministic Python simulation on every parameter/design/road-closure change
-  const runSim = useCallback(async (
-    dId: "design_a" | "design_b",
-    w: WeatherKey,
-    t: TimeKey,
-    blk: string[]
-  ) => {
+  const fetchBaseline = useCallback(async (w: WeatherKey, t: TimeKey, blk: string[]) => {
     try {
       const r = await fetch(`${API}/masterplan/simulate`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ design_id: dId, weather: w, time_of_day: t, blocked_road_ids: blk }),
+        body: JSON.stringify({ design_id: "design_a", weather: w, time_of_day: t, blocked_road_ids: blk, rain_duration_min: 35 }),
       });
       if (!r.ok) throw new Error(`HTTP ${r.status}`);
       const data: SimSnapshot = await r.json();
-      setSnapshot(data);
-      setIncidentIdx(0);
-      setVoiceQuote(null);
+      setBaselineSim(data);
       setErr(null);
     } catch (e: any) {
       setErr(e.message);
@@ -93,66 +166,240 @@ export const CrashTestApp: React.FC<Props> = ({ onOpenCityGIS }) => {
   }, []);
 
   useEffect(() => {
-    runSim(designId, weather, timeOfDay, blockedRoads);
-  }, [designId, weather, timeOfDay, blockedRoads, runSim]);
+    if (workflowStage === "CRASH_TEST") {
+      fetchBaseline(weather, timeOfDay, blockedRoads);
+    }
+  }, [weather, timeOfDay, blockedRoads, workflowStage, fetchBaseline]);
 
-  const incidents = snapshot?.incidents || [];
-  const activeIncident = incidents.length > 0 ? incidents[Math.min(incidentIdx, incidents.length - 1)] : null;
+  useEffect(() => {
+    if (!stormPlaying) return;
+    const id = window.setInterval(() => {
+      setStormMinute((m) => {
+        if (m >= 60) {
+          setStormPlaying(false);
+          return 60;
+        }
+        return m + 5;
+      });
+    }, 300);
+    return () => window.clearInterval(id);
+  }, [stormPlaying]);
 
-  async function toggleBlockRoad(roadId: string) {
-    setBlockedRoads((prev) =>
-      prev.includes(roadId) ? prev.filter((id) => id !== roadId) : [...prev, roadId]
+  const activeSim: SimSnapshot | null = useMemo(() => {
+    if (workflowStage === "COUNTERFACTUAL") {
+      if (showingExtreme && extremeSim) return extremeSim;
+      if (approvedSim) return approvedSim;
+    }
+    return baselineSim;
+  }, [workflowStage, showingExtreme, extremeSim, approvedSim, baselineSim]);
+
+  // Synchronized depth readout: NEVER contradicts floating LLM cards!
+  const waterOverrideDepths = useMemo(() => {
+    if (!activeSim?.water_timeline?.length) return null;
+    if (workflowStage === "COUNTERFACTUAL") return null;
+    const exact = activeSim.water_timeline.reduce((best, cur) =>
+      Math.abs(cur.minute - stormMinute) < Math.abs(best.minute - stormMinute) ? cur : best
     );
-  }
+    return exact.cells;
+  }, [activeSim, stormMinute, workflowStage]);
 
-  async function fetchResidentVoice(who: string, role: string, age: number, headline: string, delay: number) {
-    setVoiceBusy(true);
+  const peakDepthDisplay = useMemo(() => {
+    if (waterOverrideDepths) return Math.max(0, ...Object.values(waterOverrideDepths));
+    return activeSim?.metrics.peak_water_depth_m ?? 0;
+  }, [waterOverrideDepths, activeSim]);
+
+  // Locked-camera WebGL capture — ALWAYS snaps to exact [84, 58, 96] -> [16, 2, 4] pose!
+  const captureLockedSnapshot = useCallback(async (slot: "BEFORE" | "AFTER", overrideSim?: SimSnapshot | null) => {
+    setAutoFollow(false);
+    setSnapShowcaseSeq((n) => n + 1);
+    await new Promise((res) => window.requestAnimationFrame(() => window.requestAnimationFrame(() => window.setTimeout(res, 160))));
+
+    const canvas = document.querySelector("canvas") as HTMLCanvasElement | null;
+    if (!canvas) return;
+    const off = document.createElement("canvas");
+    const targetW = Math.min(1024, canvas.width || 1024);
+    const targetH = Math.round(targetW * ((canvas.height || 576) / (canvas.width || 1024)));
+    off.width = targetW;
+    off.height = targetH;
+    const ctx = off.getContext("2d");
+    if (!ctx) return;
+    ctx.drawImage(canvas, 0, 0, targetW, targetH);
+    const dataUrl = off.toDataURL("image/png");
+    if (slot === "BEFORE") setSessionBeforeImg(dataUrl);
+    else setSessionAfterImg(dataUrl);
+
+    const simRef = overrideSim ?? activeSim;
+    await fetch(`${API}/reports/snapshot`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        slot,
+        label: simRef?.design_label || (slot === "BEFORE" ? "Design A Baseline" : "Approved Resolution"),
+        design_id: simRef?.design_id || (slot === "BEFORE" ? "design_a" : "opt_b2_balanced"),
+        weather: simRef?.weather || weather,
+        metrics: simRef?.metrics || {},
+        image_data_url: dataUrl,
+      }),
+    }).catch(() => undefined);
+  }, [activeSim, weather]);
+
+  async function runThinkAll() {
+    setThinkBusy(true);
+    setErr(null);
+    setStormMinute(35); // Force exact 35m parity with backend simulation!
+    setStormPlaying(false);
     try {
-      const r = await fetch(`${API}/masterplan/resident-voice`, {
+      const r = await fetch(`${API}/life/think-all`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          resident_name: who,
-          resident_role: role,
-          age,
-          incident_headline: headline,
-          delay_min: delay,
           weather,
-          design_id: designId,
+          time_of_day: timeOfDay,
+          design_id: activeSim?.design_id || "design_a",
+          blocked_road_ids: blockedRoads,
+          rain_duration_min: 35,
         }),
       });
-      const data = await r.json();
-      setVoiceQuote({ text: data.quote, provider: data.provider, who });
-    } catch {
-      setVoiceQuote({ text: "Route disrupted — local voice service offline.", provider: "fallback", who });
+      if (!r.ok) throw new Error(`HTTP ${r.status}`);
+      const batch: ThinkAllBatch = await r.json();
+      setThinkBatch(batch);
+      setFollowIdx(0);
+      setAutoFollow(true);
+      setLifeCount((c) => c + batch.agent_count);
+    } catch (e: any) {
+      setErr(`Parallel LLM think failed: ${e.message}`);
     } finally {
-      setVoiceBusy(false);
+      setThinkBusy(false);
     }
   }
 
-  async function openCompare() {
-    setCompareOpen(true);
+  async function runAiInvestigation() {
+    setControlsOpen(false);
+    setRawProofOpen(false);
+    setAutoFollow(false);
+    // Capture locked-camera BEFORE snapshot BEFORE switching to full-screen Investigation!
+    if (activeTab === "city" && workflowStage === "CRASH_TEST" && !sessionBeforeImg) {
+      await captureLockedSnapshot("BEFORE", baselineSim);
+    }
+    setActiveTab("investigation");
+    setWorkflowStage("INVESTIGATING");
+    setAiBusy(true);
     try {
-      const r = await fetch(`${API}/masterplan/compare`, {
+      const r = await fetch(`${API}/masterplan/investigate`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ design_id: designId, weather, time_of_day: timeOfDay, blocked_road_ids: blockedRoads }),
+        body: JSON.stringify({ weather, time_of_day: timeOfDay, blocked_road_ids: blockedRoads }),
       });
-      setCompareData(await r.json());
+      if (!r.ok) throw new Error(`HTTP ${r.status}`);
+      const data: InvestigatePayload = await r.json();
+      setInvestigateData(data);
+      setWorkflowStage("HUMAN_GATE");
     } catch (e: any) {
       setErr(e.message);
+      setWorkflowStage("CRASH_TEST");
+    } finally {
+      setAiBusy(false);
     }
   }
 
-  const focusIncidentCamera = () => {
-    setCameraPreset("incident");
+  async function handleChallenge(note: string) {
+    if (!investigateData) return;
+    setAiBusy(true);
+    try {
+      const r = await fetch(`${API}/masterplan/approve`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ thread_id: investigateData.thread_id, decision: "CHALLENGE_AND_REINVESTIGATE", rationale: note }),
+      });
+      if (!r.ok) throw new Error(`HTTP ${r.status}`);
+      const data: InvestigatePayload = await r.json();
+      setInvestigateData({ ...investigateData, ...data });
+    } catch (e: any) {
+      setErr(e.message);
+    } finally {
+      setAiBusy(false);
+    }
+  }
+
+  async function handleApproveOption(optionId: string) {
+    if (!investigateData) return;
+    setAiBusy(true);
+    try {
+      const r = await fetch(`${API}/masterplan/approve`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ thread_id: investigateData.thread_id, decision: "APPROVE", option_id: optionId, rationale: `Approved ${optionId}` }),
+      });
+      if (!r.ok) throw new Error(`HTTP ${r.status}`);
+      const data: ApprovePayload = await r.json();
+      setApproveData(data);
+      setBaselineSim(data.baseline_sim);
+      setApprovedSim(data.approved_sim);
+      setExtremeSim(data.extreme_storm_sim);
+      setShowingExtreme(false);
+      setThinkBatch(null); // Clear old pre-fix thoughts so citizens walk restored routes!
+      setWorkflowStage("COUNTERFACTUAL");
+      // Return briefly to Live 3D to let smooth morph settle & capture pixel-aligned AFTER!
+      setActiveTab("city");
+      setAutoFollow(false);
+      window.setTimeout(async () => {
+        await captureLockedSnapshot("AFTER", data.approved_sim);
+        setActiveTab("compare");
+      }, 1500);
+    } catch (e: any) {
+      setErr(e.message);
+    } finally {
+      setAiBusy(false);
+    }
+  }
+
+  function resetAll() {
+    setWorkflowStage("CRASH_TEST");
+    setInvestigateData(null);
+    setApproveData(null);
+    setApprovedSim(null);
+    setExtremeSim(null);
+    setShowingExtreme(false);
+    setSessionBeforeImg(null);
+    setSessionAfterImg(null);
+    setThinkBatch(null);
+    setAutoFollow(false);
+    setActiveTab("city");
+    setStormMinute(35);
+    fetch(`${API}/reports/snapshots`, { method: "DELETE" }).catch(() => undefined);
+    setCameraPreset("masterplan");
     setCameraTrigger((n) => n + 1);
-  };
+  }
+
+  const activeThought = thinkBatch?.decisions?.length
+    ? thinkBatch.decisions[Math.min(followIdx, thinkBatch.decisions.length - 1)]
+    : null;
+
+  const actionOverrides = useMemo(() => {
+    const map: Record<string, string> = {};
+    for (const d of thinkBatch?.decisions || []) {
+      map[d.resident_id] = d.chosen_action;
+    }
+    return map;
+  }, [thinkBatch]);
+
+  const activeIncident = useMemo(() => {
+    if (workflowStage === "COUNTERFACTUAL" && !showingExtreme) return null;
+    if (activeThought) {
+      return activeSim?.incidents.find((inc) => inc.resident_id === activeThought.resident_id) || activeSim?.incidents[0] || null;
+    }
+    return activeSim?.incidents[0] || null;
+  }, [activeSim, activeThought, workflowStage, showingExtreme]);
+
+  const disruptedCount = (activeSim?.metrics.rerouted_residents || 0) + (activeSim?.metrics.cut_off_residents || 0);
+  const retentionApproved = Boolean(workflowStage === "COUNTERFACTUAL" && activeSim?.preset_visuals.retention_park);
+  const boardwalkApproved = Boolean(workflowStage === "COUNTERFACTUAL" && activeSim?.preset_visuals.boardwalk_enabled);
+  const corridorApproved = Boolean(workflowStage === "COUNTERFACTUAL" && activeSim?.preset_visuals.elevated_corridor);
 
   if (err && !masterplan) {
     return (
-      <div className="flex h-screen w-screen items-center justify-center bg-[#111317] text-[#eae5da]">
-        <div className="rounded border border-[#c0392b]/60 bg-[#1a1d24] p-6 text-center">
+      <div className="flex h-screen w-screen items-center justify-center bg-[#0d1016] text-[#eae5da]">
+        <div className="rounded-2xl border border-[#c0392b]/60 bg-[#1a1d24] p-6 text-center">
           <div className="font-mono text-sm font-bold text-[#c0392b]">CONNECTION ERROR</div>
           <p className="mt-2 text-xs text-[#eae5da]/75">{err}</p>
         </div>
@@ -161,428 +408,356 @@ export const CrashTestApp: React.FC<Props> = ({ onOpenCityGIS }) => {
   }
 
   return (
-    <div className="relative h-screen w-screen overflow-hidden bg-[#111317] font-sans text-[#eae5da] select-none">
-      {/* FULL-BLEED 3D ARCHITECTURAL SCENE */}
-      {masterplan && snapshot && (
+    <div className="relative h-screen w-screen overflow-hidden bg-[#0a0d13] font-sans text-[#eae5da] select-none">
+      {/* FULL-BLEED 3D CITY (ALWAYS MOUNTED FOR INSTANT LOCKED CAPTURES!) */}
+      {masterplan && activeSim && (
         <MasterplanCanvas
           masterplan={masterplan}
-          snapshot={snapshot}
+          snapshot={activeSim}
+          workflowStage={workflowStage}
+          parentHub={investigateData?.parent_hub || activeSim.parent_hub || { node_id: "COMM_001", label: "Ward 130 Parent AI", x: 18, z: 38 }}
+          citizenReports={investigateData?.citizen_reports || activeSim.citizen_reports || []}
+          workOrderTargets={approveData?.work_order_targets || []}
+          citizenConfirmations={approveData?.citizen_confirmations || []}
+          showingExtreme={showingExtreme}
+          stormMinute={stormMinute}
+          waterOverrideDepths={waterOverrideDepths}
           cameraPreset={cameraPreset}
           cameraTrigger={cameraTrigger}
+          activeFocusTarget={agentCamTarget}
+          followedResidentId={activeTab === "city" && activeThought ? activeThought.resident_id : null}
+          followedThought={
+            activeThought
+              ? { action: activeThought.chosen_action, quote: activeThought.reason, reported: activeThought.reported_to_parent, provider: `${activeThought.llm_provider} · ${activeThought.latency_ms}ms` }
+              : null
+          }
+          actionOverrides={actionOverrides}
+          snapShowcaseSeq={snapShowcaseSeq}
+          autoFollow={autoFollow && activeTab === "city"}
+          onUserOrbit={() => setAutoFollow(false)}
           activeIncident={activeIncident}
           selectedId={selection ? selection.data.id : null}
-          simPlaying={simPlaying}
-          simSpeed={simSpeed}
+          simPlaying={true}
+          simSpeed={1}
+          retentionApproved={retentionApproved}
+          retentionGhost={false}
+          boardwalkApproved={boardwalkApproved}
+          boardwalkGhost={false}
+          corridorApproved={corridorApproved}
+          corridorGhost={false}
           onSelectBuilding={(b) => setSelection({ kind: "building", data: b })}
           onSelectRoad={(r) => setSelection({ kind: "road", data: r })}
           onSelectDrain={(d) => setSelection({ kind: "drain", data: d })}
-          onSelectResident={(r) => setSelection({ kind: "resident", data: r })}
+          onSelectResident={(r) => { setSelection({ kind: "resident", data: r }); setCitizensFocusId(r.id); }}
+          onFocusCoords={(x, z) => { setAutoFollow(false); setAgentCamTarget({ x, z, zoom: "drain" }); }}
+          onDispatchToMunicipality={runAiInvestigation}
         />
       )}
 
-      {/* ZONE 1 — TOP EDITORIAL IDENTITY STRIP */}
-      <header className="pointer-events-none absolute left-4 right-4 top-4 z-30 flex items-center justify-between">
-        <div className="pointer-events-auto flex items-center gap-3 rounded-lg border border-[#eae5da]/20 bg-[#111317]/90 px-3.5 py-2 shadow-xl backdrop-blur-md">
-          <div className="h-2.5 w-2.5 rounded-full bg-[#d89b52] shadow-[0_0_10px_#d89b52]" />
-          <div>
-            <div className="font-mono text-[11px] font-bold tracking-[0.22em] text-[#eae5da]">
-              LIVING CITY
-            </div>
-            <div className="font-mono text-[9.5px] tracking-wider text-[#eae5da]/60">
-              BEHALA · PROPOSED DEVELOPMENT 01
-            </div>
-          </div>
-          <div className="mx-1 h-6 w-px bg-[#eae5da]/15" />
-          <span
-            className={`rounded px-2 py-0.5 font-mono text-[10px] font-bold tracking-wider ${
-              designId === "design_b"
-                ? "border border-[#2a9d8f]/60 bg-[#2a9d8f]/20 text-[#5eead4]"
-                : "border border-[#d89b52]/50 bg-[#d89b52]/15 text-[#f0be7d]"
-            }`}
-          >
-            {designId === "design_b" ? "DESIGN B · MITIGATED" : "DESIGN A · INITIAL"}
-          </span>
+      {/* ZERO-OVERLAP FLEX TOP HEADER (guaranteed clean at 1280px & 1440px!) */}
+      <header className="fixed left-0 right-0 top-0 z-50 flex items-center justify-between gap-2 px-4 py-2.5">
+        {/* Left: Brand Identity */}
+        <div className="flex shrink-0 items-center gap-2 rounded-full border border-white/15 bg-[#0e1218]/85 px-3.5 py-1.5 shadow-xl backdrop-blur-2xl">
+          <span className={`h-2 w-2 rounded-full ${workflowStage === "COUNTERFACTUAL" ? "bg-[#2a9d8f]" : "bg-[#d89b52]"}`} />
+          <span className="font-mono text-[10.5px] font-extrabold tracking-[0.16em] text-white">LIVING CITY</span>
+          <span className="hidden font-mono text-[8.5px] text-[#eae5da]/50 xl:inline">Behala Ward 130</span>
         </div>
 
-        <div className="pointer-events-auto flex items-center gap-2">
-          <div className="flex items-center gap-4 rounded-lg border border-[#eae5da]/20 bg-[#111317]/90 px-4 py-2 font-mono text-[10.5px] shadow-xl backdrop-blur-md">
-            <div>
-              <div className="text-[8.5px] tracking-widest text-[#eae5da]/50">CLOCK</div>
-              <div className="font-bold text-[#eae5da]">DAY 01 · {snapshot?.sim_clock || "08:42"}</div>
-            </div>
-            <div className="h-5 w-px bg-[#eae5da]/15" />
-            <div>
-              <div className="text-[8.5px] tracking-widest text-[#eae5da]/50">RESIDENTS</div>
-              <div className="font-bold text-[#eae5da]">{snapshot?.residents.length || 16}</div>
-            </div>
-            <div className="h-5 w-px bg-[#eae5da]/15" />
-            <div>
-              <div className="text-[8.5px] tracking-widest text-[#eae5da]/50">INCIDENTS</div>
-              <div
-                className={`font-bold ${
-                  (snapshot?.metrics.incident_count || 0) > 0 ? "text-[#f87171]" : "text-[#5eead4]"
+        {/* Center: Clean 4-Tab Linear Spine */}
+        <nav aria-label="Primary Navigation" className="flex items-center gap-1 rounded-full border border-white/15 bg-[#0e1218]/85 p-1 shadow-xl backdrop-blur-2xl">
+          {(
+            [
+              ["city", "1. Live City", Compass],
+              ["investigation", "2. Investigation", Sparkles],
+              ["compare", "3. Before / After", FileText],
+              ["citizens", "Citizens", Users],
+            ] as Array<[ScreenTab, string, React.FC<{ className?: string }>]>
+          ).map(([id, label, Icon]) => {
+            const isActive = activeTab === id;
+            return (
+              <button
+                key={id}
+                onClick={() => {
+                  setControlsOpen(false);
+                  if (id === "investigation" && !investigateData && !aiBusy) {
+                    runAiInvestigation();
+                  } else {
+                    setActiveTab(id);
+                  }
+                }}
+                className={`flex items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 py-1.5 font-mono text-[10px] font-bold transition ${
+                  isActive ? "bg-white/15 text-white ring-1 ring-white/25" : "text-[#eae5da]/75 hover:bg-white/10 hover:text-white"
                 }`}
               >
-                {snapshot?.metrics.incident_count ?? 0}
-              </div>
-            </div>
-          </div>
+                <Icon className={`h-3.5 w-3.5 ${isActive ? "text-[#d89b52]" : "text-[#eae5da]/60"}`} />
+                {label}
+              </button>
+            );
+          })}
+        </nav>
 
+        {/* Right: Single Synchronized Metric Pill + Compact Settings & OSM */}
+        <div className="flex shrink-0 items-center gap-1.5">
+          <div className="hidden items-center gap-2 rounded-full border border-white/15 bg-[#0e1218]/85 px-3 py-1.5 font-mono text-[9.5px] shadow-xl backdrop-blur-2xl lg:flex">
+            <span className={`font-bold ${peakDepthDisplay >= 0.2 ? "text-[#f87171]" : peakDepthDisplay >= 0.1 ? "text-[#f0be7d]" : "text-[#5eead4]"}`}>
+              {peakDepthDisplay.toFixed(2)}m
+            </span>
+            <span className="text-white/20">·</span>
+            <span className={`font-bold ${activeSim?.metrics.road_005_amb_ok ? "text-[#5eead4]" : "text-[#f87171]"}`}>
+              {(activeSim?.metrics.road_005_width_m ?? 3.0).toFixed(1)}m
+            </span>
+            <span className="text-white/20">·</span>
+            <span className={`font-bold ${disruptedCount > 0 ? "text-[#f0be7d]" : "text-[#5eead4]"}`}>
+              {disruptedCount}/16
+            </span>
+          </div>
           <button
-            onClick={onOpenCityGIS}
-            className="flex items-center gap-1.5 rounded-lg border border-[#eae5da]/20 bg-[#111317]/90 px-3 py-2 font-mono text-[10px] tracking-wider text-[#eae5da]/90 shadow-xl backdrop-blur-md transition hover:border-[#eae5da]/40 hover:text-[#eae5da]"
-            title="Inspect the full 1,842-node Behala OSM context graph"
+            onClick={() => setControlsOpen((v) => !v)}
+            title="Weather & Timeline Controls"
+            className="rounded-full border border-white/15 bg-[#0e1218]/85 p-2 text-[#eae5da]/80 shadow-xl backdrop-blur-2xl hover:border-[#d89b52] hover:text-white"
           >
-            <MapIcon className="h-3.5 w-3.5" /> CITY GIS ↗
+            <SlidersHorizontal className="h-3.5 w-3.5" />
+          </button>
+          <button
+            onClick={() => setOsmOpen(true)}
+            title="Behala Ward 130 OSM Anchor"
+            className="rounded-full border border-white/15 bg-[#0e1218]/85 p-2 text-[#d89b52] shadow-xl backdrop-blur-2xl hover:border-[#d89b52]"
+          >
+            <MapIcon className="h-3.5 w-3.5" />
           </button>
         </div>
       </header>
 
-      {/* ZONE 2 — LEFT CONTEXTUAL INSPECTOR (ONLY APPEARS WHEN CLICKING AN ELEMENT) */}
-      {selection && (
-        <aside className="absolute left-4 top-[84px] z-30 w-[285px] rounded-lg border border-[#eae5da]/20 bg-[#111317]/95 p-3.5 shadow-2xl backdrop-blur-md">
-          <div className="flex items-start justify-between border-b border-[#eae5da]/10 pb-2">
-            <div>
-              <div className="font-mono text-[9px] tracking-[0.18em] text-[#d89b52] uppercase">
-                {selection.kind} INSPECTOR · {selection.data.id}
-              </div>
-              <div className="mt-0.5 text-sm font-semibold text-[#eae5da]">{selection.data.name}</div>
-            </div>
-            <button onClick={() => setSelection(null)} className="text-[#eae5da]/50 hover:text-[#eae5da]">
-              <X className="h-4 w-4" />
-            </button>
-          </div>
-
-          {selection.kind === "drain" && (
-            <div className="mt-3 space-y-2 font-mono text-[10.5px]">
-              <div className="flex justify-between">
-                <span className="text-[#eae5da]/60">Status</span>
-                <span className={selection.data.water_depth_m >= selection.data.ped_threshold_m ? "font-bold text-[#c0392b]" : "text-[#2a9d8f]"}>
-                  {selection.data.status}
-                </span>
-              </div>
-              <div className="flex justify-between">
-                <span className="text-[#eae5da]/60">Water Depth</span>
-                <span className="font-bold text-[#eae5da]">{selection.data.water_depth_m.toFixed(3)} m</span>
-              </div>
-              <div className="flex justify-between">
-                <span className="text-[#eae5da]/60">Ped Limit</span>
-                <span>{selection.data.ped_threshold_m.toFixed(2)} m</span>
-              </div>
-              <div className="flex justify-between">
-                <span className="text-[#eae5da]/60">Outflow Cap</span>
-                <span>{selection.data.outflow_m3_per_min} m³/min</span>
-              </div>
-              <div className="flex justify-between">
-                <span className="text-[#eae5da]/60">Catchment</span>
-                <span>{selection.data.area_m2} m²</span>
-              </div>
-              <div className="mt-2 h-2 w-full overflow-hidden rounded bg-[#eae5da]/10">
-                <div
-                  className={`h-full transition-all ${selection.data.water_depth_m >= selection.data.veh_threshold_m ? "bg-[#c0392b]" : selection.data.water_depth_m >= selection.data.ped_threshold_m ? "bg-[#d89b52]" : "bg-[#2a9d8f]"}`}
-                  style={{ width: `${Math.min(100, (selection.data.water_depth_m / 0.35) * 100)}%` }}
-                />
-              </div>
-              <div className="text-[9px] text-[#eae5da]/45">
-                ΔV = P·A − Q_out − I·A (simplified decision-support model)
-              </div>
-            </div>
-          )}
-
-          {selection.kind === "road" && (
-            <div className="mt-3 space-y-2 font-mono text-[10.5px]">
-              <div className="flex justify-between">
-                <span className="text-[#eae5da]/60">Width</span>
-                <span>{selection.data.width_m.toFixed(1)} m</span>
-              </div>
-              <div className="flex justify-between">
-                <span className="text-[#eae5da]/60">Ambulance OK</span>
-                <span className={selection.data.amb_allowed ? "text-[#2a9d8f]" : "font-bold text-[#c0392b]"}>
-                  {selection.data.amb_allowed ? "YES" : "NO (< 3.2m)"}
-                </span>
-              </div>
-              <div className="flex justify-between">
-                <span className="text-[#eae5da]/60">Water Depth</span>
-                <span>{(selection.data.water_depth_m || 0).toFixed(2)} m</span>
-              </div>
-              <button
-                onClick={() => toggleBlockRoad(selection.data.id)}
-                className={`mt-2 w-full rounded py-1.5 font-mono text-[10.5px] font-bold tracking-wider transition ${
-                  blockedRoads.includes(selection.data.id)
-                    ? "bg-[#2a9d8f] text-[#111317] hover:bg-[#38b2a3]"
-                    : "bg-[#c0392b] text-[#eae5da] hover:bg-[#d94a3b]"
-                }`}
-              >
-                {blockedRoads.includes(selection.data.id) ? "REOPEN THIS ROAD" : "CLOSE ROAD & TEST REROUTE"}
-              </button>
-            </div>
-          )}
-
-          {selection.kind === "building" && (
-            <div className="mt-3 space-y-1.5 font-mono text-[10.5px]">
-              <div className="flex justify-between"><span className="text-[#eae5da]/60">Type</span><span className="uppercase">{selection.data.kind}</span></div>
-              <div className="flex justify-between"><span className="text-[#eae5da]/60">Floors</span><span>{selection.data.floors}</span></div>
-              <div className="flex justify-between"><span className="text-[#eae5da]/60">Occupancy</span><span>{selection.data.occupancy}</span></div>
-            </div>
-          )}
-
-          {selection.kind === "resident" && (
-            <div className="mt-3 space-y-2 text-[11px]">
-              <div className="font-mono text-[10px] text-[#eae5da]/70">
-                AGE {selection.data.age} · {selection.data.role.toUpperCase()} · {selection.data.household}
-              </div>
-              <div className="rounded bg-[#eae5da]/5 p-2 font-mono text-[10px]">
-                <div>DEST: {selection.data.destination_label || selection.data.destination}</div>
-                <div className={selection.data.status === "CUT_OFF" ? "text-[#c0392b]" : selection.data.status === "REROUTED" ? "text-[#d89b52]" : "text-[#2a9d8f]"}>
-                  STATUS: {selection.data.status} {selection.data.delay_min > 0 ? `(+${selection.data.delay_min} min)` : ""}
-                </div>
-              </div>
-              <button
-                disabled={voiceBusy}
-                onClick={() =>
-                  fetchResidentVoice(
-                    selection.data.name,
-                    selection.data.role,
-                    selection.data.age,
-                    activeIncident?.headline || `Commute is ${selection.data.status}`,
-                    selection.data.delay_min
-                  )
-                }
-                className="flex w-full items-center justify-center gap-1.5 rounded border border-[#d89b52]/60 bg-[#d89b52]/15 py-1.5 font-mono text-[10px] font-bold text-[#f0be7d] hover:bg-[#d89b52]/25 disabled:opacity-50"
-              >
-                <MessageSquare className="h-3.5 w-3.5" /> {voiceBusy ? "THINKING (OLLAMA)..." : "HEAR RESIDENT (OLLAMA)"}
-              </button>
-            </div>
-          )}
-        </aside>
+      {/* FULL-SCREEN TAB 2: INVESTIGATION STUDIO */}
+      {activeTab === "investigation" && (
+        <InvestigationView
+          data={investigateData}
+          busy={aiBusy}
+          weather={weather}
+          onStartInvestigation={runAiInvestigation}
+          onApproveOption={handleApproveOption}
+          onChallenge={handleChallenge}
+          onOpenOsm={() => setOsmOpen(true)}
+          onBackToCity={() => setActiveTab("city")}
+        />
       )}
 
-      {/* ZONE 3 — BOTTOM BLACK-BOX CRASH RECORDER + 6 CLEAN CONTROLS */}
-      <footer className="absolute bottom-4 left-4 right-4 z-30 flex flex-col gap-2">
-        {/* BLACK-BOX INCIDENT STRIP */}
-        {activeIncident ? (
-          <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-[#d89b52]/40 bg-[#111317]/90 px-4 py-2.5 shadow-2xl backdrop-blur-md">
-            <div className="flex items-start gap-3">
-              <ShieldAlert className={`mt-0.5 h-5 w-5 shrink-0 ${activeIncident.severity === "CRITICAL" ? "text-[#c0392b]" : "text-[#d89b52]"}`} />
-              <div>
-                <div className="flex flex-wrap items-center gap-2 font-mono text-[10px] tracking-wider">
-                  <span className="font-bold text-[#eae5da]">{activeIncident.id}</span>
-                  <span className="text-[#eae5da]/50">·</span>
-                  <span className="text-[#eae5da]/70">{activeIncident.timestamp}</span>
-                  <span className={`rounded px-1.5 py-0.5 text-[9px] font-bold ${activeIncident.severity === "CRITICAL" ? "bg-[#c0392b]/25 text-[#f87171]" : "bg-[#d89b52]/25 text-[#f0be7d]"}`}>
-                    {activeIncident.severity}
-                  </span>
-                  <span className="text-[#d89b52]">{activeIncident.type.replace(/_/g, " ")}</span>
-                </div>
-                <div className="mt-0.5 text-[12.5px] font-medium text-[#eae5da]">
-                  {activeIncident.headline}
-                </div>
-                {voiceQuote && (
-                  <div className="mt-1 text-[11px] italic text-[#f0be7d]">
-                    “{voiceQuote.text}” <span className="not-italic font-mono text-[9px] text-[#eae5da]/45">({voiceQuote.who} · {voiceQuote.provider})</span>
-                  </div>
-                )}
-              </div>
-            </div>
+      {/* FULL-SCREEN TAB 3: LOCKED-CAMERA BEFORE / AFTER SPLIT-WIPE */}
+      {activeTab === "compare" && (
+        <BeforeAfterView
+          beforeImg={sessionBeforeImg}
+          afterImg={sessionAfterImg}
+          approveData={approveData}
+          showingExtreme={showingExtreme}
+          onToggleExtreme={() => setShowingExtreme((v) => !v)}
+          onRecaptureLocked={captureLockedSnapshot}
+          onGoToInvestigate={() => (investigateData ? setActiveTab("investigation") : runAiInvestigation())}
+          onGoToCity={() => setActiveTab("city")}
+          lifeCount={lifeCount}
+        />
+      )}
 
-            <div className="flex items-center gap-2">
-              <button
-                disabled={voiceBusy}
-                onClick={() =>
-                  fetchResidentVoice(
-                    activeIncident.resident_name,
-                    activeIncident.resident_role,
-                    38,
-                    activeIncident.headline,
-                    activeIncident.delay_min
-                  )
-                }
-                className="rounded border border-[#eae5da]/20 bg-[#eae5da]/5 px-2.5 py-1 font-mono text-[10px] font-semibold text-[#eae5da] hover:border-[#d89b52]/60"
-              >
-                {voiceBusy ? "..." : "VOICE"}
-              </button>
-              <button
-                onClick={focusIncidentCamera}
-                className="rounded border border-[#d89b52]/60 bg-[#d89b52]/15 px-2.5 py-1 font-mono text-[10px] font-bold text-[#f0be7d] hover:bg-[#d89b52]/25"
-              >
-                FOCUS
-              </button>
-              <div className="flex items-center rounded border border-[#eae5da]/15 font-mono text-[10px]">
-                <button
-                  onClick={() => { setIncidentIdx((i) => (i - 1 + incidents.length) % incidents.length); setVoiceQuote(null); }}
-                  className="px-1.5 py-1 hover:bg-[#eae5da]/10"
-                >
-                  <ChevronLeft className="h-3.5 w-3.5" />
-                </button>
-                <span className="px-1.5">{incidentIdx + 1}/{incidents.length}</span>
-                <button
-                  onClick={() => { setIncidentIdx((i) => (i + 1) % incidents.length); setVoiceQuote(null); }}
-                  className="px-1.5 py-1 hover:bg-[#eae5da]/10"
-                >
-                  <ChevronRight className="h-3.5 w-3.5" />
-                </button>
-              </div>
-            </div>
-          </div>
-        ) : (
-          <div className="flex items-center justify-between rounded-lg border border-[#2a9d8f]/50 bg-[#111317]/95 px-4 py-2 font-mono text-[11px] text-[#5eead4] shadow-xl backdrop-blur-md">
-            <span>● DESIGN B VERIFIED · 0 ACCESS OR DRAINAGE FAILURES UNDER {weather.replace("_", " ").toUpperCase()}</span>
-            <span className="text-[9.5px] text-[#eae5da]/50">Click any road in 3D to test a custom closure</span>
-          </div>
-        )}
+      {/* FULL-SCREEN TAB 4: CITIZENS REGISTRY */}
+      <ResidentsDrawer
+        open={activeTab === "citizens"}
+        onClose={() => setActiveTab("city")}
+        residents={activeSim?.residents || []}
+        initialResidentId={citizensFocusId}
+        weather={weather}
+        timeOfDay={timeOfDay}
+        activeDesignId={activeSim?.design_id || "design_a"}
+        onFocusResident3D={(r) => {
+          setSelection({ kind: "resident", data: r });
+          setActiveTab("city");
+          setAutoFollow(true);
+        }}
+        onLifeUpdated={() => {
+          fetch(`${API}/life/log?limit=100`).then((r) => r.json()).then((d) => setLifeCount(d.count || 0)).catch(() => undefined);
+        }}
+      />
 
-        {/* EXACTLY 6 CLEAN CONTROLS */}
-        <div className="mx-auto flex flex-wrap items-center justify-center gap-1.5 rounded-xl border border-[#eae5da]/20 bg-[#111317]/95 px-3 py-2 shadow-2xl backdrop-blur-md">
-          {/* 1. Design A / B Switch */}
-          <div className="flex overflow-hidden rounded-lg border border-[#eae5da]/15 font-mono text-[10.5px]">
-            <button
-              onClick={() => setDesignId("design_a")}
-              className={`px-3 py-1.5 font-bold transition ${designId === "design_a" ? "bg-[#d89b52] text-[#111317]" : "text-[#eae5da]/70 hover:bg-[#eae5da]/10"}`}
-            >
-              Design A
-            </button>
-            <button
-              onClick={() => setDesignId("design_b")}
-              className={`px-3 py-1.5 font-bold transition ${designId === "design_b" ? "bg-[#2a9d8f] text-[#111317]" : "text-[#eae5da]/70 hover:bg-[#eae5da]/10"}`}
-            >
-              Design B
-            </button>
+      {/* COMPACT SETTINGS POPOVER (only on icon click) */}
+      {controlsOpen && activeTab === "city" && (
+        <aside className="fixed right-4 top-14 z-40 w-[256px] space-y-3 rounded-2xl border border-white/15 bg-[#0e1218]/92 p-3.5 font-mono text-[10px] shadow-2xl backdrop-blur-2xl">
+          <div className="flex items-center justify-between border-b border-white/10 pb-2">
+            <span className="font-bold text-[#d89b52]">SIMULATION SETTINGS</span>
+            <button onClick={() => setControlsOpen(false)} className="text-[#eae5da]/60 hover:text-white"><X className="h-3.5 w-3.5" /></button>
           </div>
-
-          {/* 2. Weather Stress */}
-          <div className="flex items-center gap-1 rounded-lg border border-[#eae5da]/15 px-2 py-1 font-mono text-[10.5px]">
-            <CloudRain className="h-3.5 w-3.5 text-[#9fb3c8]" />
+          <label className="flex items-center justify-between">
+            <span className="flex items-center gap-1 text-[#eae5da]/75"><CloudRain className="h-3.5 w-3.5 text-[#9fb3c8]" /> Rain</span>
             <select
-              aria-label="Weather"
               value={weather}
-              onChange={(e) => setWeather(e.target.value as WeatherKey)}
-              className="bg-transparent text-[#eae5da] outline-none"
+              onChange={(e) => { setWeather(e.target.value as WeatherKey); if (workflowStage === "COUNTERFACTUAL") resetAll(); }}
+              className="rounded-lg border border-white/15 bg-[#121720] px-2 py-1 text-white outline-none"
             >
-              <option className="bg-[#111317]" value="clear">Clear (0 mm/h)</option>
-              <option className="bg-[#111317]" value="light_rain">Light Rain (28 mm/h)</option>
-              <option className="bg-[#111317]" value="monsoon">Monsoon (88 mm/h)</option>
-              <option className="bg-[#111317]" value="extreme_storm">Storm (128 mm/h)</option>
+              <option value="clear">Clear</option>
+              <option value="monsoon">Monsoon 88mm</option>
+              <option value="extreme_storm">Extreme 128mm</option>
             </select>
+          </label>
+          <label className="flex items-center justify-between">
+            <span className="text-[#eae5da]/75">Clock</span>
+            <select
+              value={timeOfDay}
+              onChange={(e) => { setTimeOfDay(e.target.value as TimeKey); if (workflowStage === "COUNTERFACTUAL") resetAll(); }}
+              className="rounded-lg border border-white/15 bg-[#121720] px-2 py-1 text-white outline-none"
+            >
+              <option value="morning">08:42 Office</option>
+              <option value="midday">13:15 Midday</option>
+              <option value="evening">19:30 Party</option>
+              <option value="night">22:30 Night</option>
+            </select>
+          </label>
+          <div>
+            <div className="mb-1 flex justify-between text-[9px] text-[#eae5da]/65">
+              <span>Storm Minute</span><span className="text-[#f0be7d]">{stormMinute}m</span>
+            </div>
+            <div className="flex items-center gap-2">
+              <button onClick={() => setStormPlaying((p) => !p)} className="rounded-md border border-white/15 bg-white/10 p-1 text-white">
+                {stormPlaying ? <Pause className="h-3 w-3" /> : <Play className="h-3 w-3" />}
+              </button>
+              <input type="range" min={0} max={60} step={5} value={stormMinute} onChange={(e) => { setStormPlaying(false); setStormMinute(Number(e.target.value)); }} className="w-full accent-[#d89b52]" />
+            </div>
           </div>
-
-          {/* 3. Time of Day */}
-          <select
-            aria-label="Time of Day"
-            value={timeOfDay}
-            onChange={(e) => setTimeOfDay(e.target.value as TimeKey)}
-            className="rounded-lg border border-[#eae5da]/15 bg-transparent px-2.5 py-1.5 font-mono text-[10.5px] text-[#eae5da] outline-none"
-          >
-            <option className="bg-[#111317]" value="morning">08:42 Morning</option>
-            <option className="bg-[#111317]" value="midday">13:15 Midday</option>
-            <option className="bg-[#111317]" value="evening">17:45 Evening</option>
-            <option className="bg-[#111317]" value="night">22:30 Night</option>
-          </select>
-
-          {/* 4. Play / Speed */}
-          <button
-            onClick={() => setSimPlaying((p) => !p)}
-            className="flex items-center gap-1 rounded-lg border border-[#eae5da]/15 px-2.5 py-1.5 font-mono text-[10.5px] text-[#eae5da] hover:bg-[#eae5da]/10"
-          >
-            {simPlaying ? <Pause className="h-3.5 w-3.5" /> : <Play className="h-3.5 w-3.5" />}
-            {simSpeed}×
-          </button>
-          <button
-            onClick={() => setSimSpeed((s) => (s === 1 ? 2 : s === 2 ? 4 : 1))}
-            className="rounded-lg border border-[#eae5da]/15 px-2 py-1.5 font-mono text-[10px] text-[#eae5da]/75 hover:bg-[#eae5da]/10"
-          >
-            SPD
-          </button>
-
-          {/* 5. Camera Preset */}
-          <div className="flex items-center gap-1 rounded-lg border border-[#eae5da]/15 px-1.5 py-1 font-mono text-[10px]">
-            <Compass className="h-3.5 w-3.5 text-[#eae5da]/50" />
-            {(["masterplan", "street", "incident"] as CameraPreset[]).map((p) => (
-              <button
-                key={p}
-                onClick={() => { setCameraPreset(p); setCameraTrigger((n) => n + 1); }}
-                className={`rounded px-2 py-0.5 uppercase ${cameraPreset === p ? "bg-[#eae5da] text-[#111317] font-bold" : "text-[#eae5da]/70 hover:text-[#eae5da]"}`}
-              >
-                {p === "masterplan" ? "Aerial" : p}
+          <div className="grid grid-cols-2 gap-1.5">
+            {([["masterplan", "Overview"], ["drain", "Flood Core"], ["party_blvd", "Party Blvd"], ["clinic_lane", "Clinic Lane"]] as Array<[CameraPreset, string]>).map(([k, lbl]) => (
+              <button key={k} onClick={() => { setAutoFollow(false); setAgentCamTarget(null); setCameraPreset(k); setCameraTrigger((n) => n + 1); }} className="rounded-lg border border-white/10 bg-white/5 py-1 text-[#eae5da]/85 hover:bg-white/15">
+                {lbl}
               </button>
             ))}
           </div>
-
-          {/* 6. Compare A/B */}
-          <button
-            onClick={openCompare}
-            className="flex items-center gap-1.5 rounded-lg bg-[#eae5da] px-3 py-1.5 font-mono text-[10.5px] font-bold text-[#111317] hover:bg-white"
-          >
-            <GitCompare className="h-3.5 w-3.5" /> COMPARE A / B
+          <button onClick={resetAll} className="flex w-full items-center justify-center gap-1 rounded-lg border border-white/15 bg-white/5 py-1.5 text-[#eae5da]/80 hover:border-[#d89b52]">
+            <RotateCcw className="h-3 w-3" /> Reset Fresh Session
           </button>
-        </div>
-      </footer>
+        </aside>
+      )}
 
-      {/* A/B DESIGN COMPARISON MODAL */}
-      {compareOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm">
-          <div className="w-full max-w-2xl rounded-xl border border-[#eae5da]/20 bg-[#14171d] p-6 shadow-2xl">
-            <div className="flex items-start justify-between border-b border-[#eae5da]/10 pb-3">
-              <div>
-                <div className="font-mono text-[9.5px] tracking-[0.2em] text-[#d89b52]">
-                  CONTROLLED A / B CRASH-TEST · SAME RESIDENTS & WEATHER
-                </div>
-                <h2 className="mt-1 text-lg font-semibold text-[#eae5da]">
-                  Design A vs. Design B — Measured Impact
-                </h2>
-              </div>
-              <button onClick={() => setCompareOpen(false)} className="text-[#eae5da]/60 hover:text-white">
-                <X className="h-5 w-5" />
-              </button>
-            </div>
-
-            {!compareData ? (
-              <div className="py-10 text-center font-mono text-xs text-[#eae5da]/60">Computing deterministic comparison...</div>
-            ) : (
-              <div className="mt-4 space-y-4">
-                <div className="grid grid-cols-3 gap-3 font-mono text-xs">
-                  <div className="rounded-lg border border-[#d89b52]/40 bg-[#d89b52]/10 p-3">
-                    <div className="text-[9px] text-[#f0be7d]">DESIGN A (INITIAL)</div>
-                    <div className="mt-1 text-2xl font-bold text-[#eae5da]">{compareData.design_a.incident_count}</div>
-                    <div className="text-[10px] text-[#eae5da]/65">Open Incidents</div>
-                    <div className="mt-2 text-[11px]">Depth: <b>{compareData.design_a.peak_water_depth_m.toFixed(3)} m</b></div>
-                    <div className="text-[11px]">Delay: <b>{compareData.design_a.total_delay_min.toFixed(1)} min</b></div>
-                    <div className="text-[11px]">Cut Off: <b>{compareData.design_a.cut_off_residents}</b></div>
-                  </div>
-                  <div className="rounded-lg border border-[#2a9d8f]/40 bg-[#2a9d8f]/10 p-3">
-                    <div className="text-[9px] text-[#5eead4]">DESIGN B (MITIGATED)</div>
-                    <div className="mt-1 text-2xl font-bold text-[#eae5da]">{compareData.design_b.incident_count}</div>
-                    <div className="text-[10px] text-[#eae5da]/65">Open Incidents</div>
-                    <div className="mt-2 text-[11px]">Depth: <b>{compareData.design_b.peak_water_depth_m.toFixed(3)} m</b></div>
-                    <div className="text-[11px]">Delay: <b>{compareData.design_b.total_delay_min.toFixed(1)} min</b></div>
-                    <div className="text-[11px]">Cut Off: <b>{compareData.design_b.cut_off_residents}</b></div>
-                  </div>
-                  <div className="rounded-lg border border-[#eae5da]/15 bg-[#eae5da]/5 p-3">
-                    <div className="text-[9px] text-[#eae5da]/60">MEASURED DELTA</div>
-                    <div className="mt-1 text-2xl font-bold text-[#2a9d8f]">{compareData.deltas.incidents}</div>
-                    <div className="text-[10px] text-[#eae5da]/65">Fewer Incidents</div>
-                    <div className="mt-2 text-[11px] text-[#5eead4]">Depth: <b>{compareData.deltas.peak_water_depth_m.toFixed(3)} m</b></div>
-                    <div className="text-[11px] text-[#5eead4]">Delay: <b>{compareData.deltas.total_delay_min.toFixed(1)} min</b></div>
-                    <div className="text-[11px] text-[#5eead4]">Cut Off: <b>{compareData.deltas.cut_off_residents}</b></div>
-                  </div>
-                </div>
-                <div className="rounded-lg bg-[#111317] p-3 text-[11.5px] leading-relaxed text-[#eae5da]/80">
-                  <div><b className="text-[#f0be7d]">Design A:</b> {compareData.summary_a}</div>
-                  <div className="mt-1.5"><b className="text-[#5eead4]">Design B:</b> {compareData.summary_b}</div>
-                </div>
-                <div className="flex items-center justify-between">
-                  <span className="font-mono text-[9.5px] text-[#eae5da]/45">
-                    Simplified mass-balance drainage + NetworkX shortest paths · Zero LLM physics
-                  </span>
-                  <button
-                    onClick={() => { setDesignId("design_b"); setCompareOpen(false); }}
-                    className="rounded-lg bg-[#2a9d8f] px-4 py-1.5 font-mono text-[10.5px] font-bold text-[#111317] hover:bg-[#38b2a3]"
-                  >
-                    APPLY DESIGN B IN 3D →
-                  </button>
-                </div>
-              </div>
-            )}
+      {/* TINY CONTEXTUAL SELECTION CHIP */}
+      {selection && activeTab === "city" && !controlsOpen && (
+        <div className="fixed right-4 top-14 z-30 flex items-center gap-2.5 rounded-2xl border border-white/15 bg-[#0e1218]/90 px-3 py-2 font-mono text-[9.5px] shadow-2xl backdrop-blur-2xl">
+          <div>
+            <div className="text-[7.5px] text-[#d89b52] uppercase">{selection.kind} · {selection.data.id}</div>
+            <div className="font-bold text-white">{selection.data.name}</div>
           </div>
+          {selection.kind === "resident" && (
+            <button onClick={() => { setCitizensFocusId(selection.data.id); setActiveTab("citizens"); }} className="rounded-lg bg-white/15 px-2 py-1 font-bold text-white hover:bg-white/25">Profile →</button>
+          )}
+          {selection.kind === "road" && (
+            <button onClick={() => setBlockedRoads((p) => (p.includes(selection.data.id) ? p.filter((x) => x !== selection.data.id) : [...p, selection.data.id]))} className="rounded-lg bg-[#c0392b] px-2 py-1 font-bold text-white">
+              {blockedRoads.includes(selection.data.id) ? "Reopen" : "Close"}
+            </button>
+          )}
+          <button onClick={() => setSelection(null)} className="text-[#eae5da]/50 hover:text-white"><X className="h-3.5 w-3.5" /></button>
+        </div>
+      )}
+
+      {/* LIVE CITY BOTTOM ACTION BAR */}
+      {activeTab === "city" && (
+        <footer className="fixed bottom-4 left-1/2 z-30 flex w-[960px] max-w-[95vw] -translate-x-1/2 flex-wrap items-center justify-between gap-3 rounded-2xl border border-white/15 bg-[#0e1218]/90 px-4 py-3 shadow-[0_20px_60px_rgba(0,0,0,0.6)] backdrop-blur-2xl">
+          {workflowStage === "COUNTERFACTUAL" && approveData ? (
+            <>
+              <div className="flex flex-wrap items-center gap-3 font-mono text-[10px]">
+                <span className="font-bold text-[#5eead4]">{showingExtreme ? "128mm RESIDUAL" : "FIXED · B2/APPROVED"}</span>
+                <span>Depth Δ <b className="text-[#5eead4]">{approveData.deltas.peak_water_depth_m.toFixed(2)}m</b></span>
+                <span>Inc Δ <b className="text-[#5eead4]">{approveData.deltas.incidents}</b></span>
+              </div>
+              <div className="flex items-center gap-2 font-mono text-[9.5px]">
+                <button onClick={() => setShowingExtreme((v) => !v)} className="flex items-center gap-1 rounded-xl border border-[#d89b52]/60 bg-[#d89b52]/15 px-3 py-1.5 font-bold text-[#f0be7d]">
+                  <Zap className="h-3.5 w-3.5" /> {showingExtreme ? "88mm" : "Test 128mm"}
+                </button>
+                <button onClick={() => setActiveTab("compare")} className="rounded-xl bg-[#2a9d8f] px-3.5 py-1.5 font-extrabold text-[#0b1214]">
+                  3. Split-Wipe Proof →
+                </button>
+              </div>
+            </>
+          ) : !activeThought ? (
+            <>
+              <div className="min-w-0 flex-1">
+                <div className="font-mono text-[9px] font-bold tracking-widest text-[#d89b52]">
+                  STEP 1 · {weather.toUpperCase()} {peakDepthDisplay.toFixed(2)}m · {disruptedCount}/16 DISRUPTED
+                </div>
+                <div className="mt-0.5 text-[12.5px] font-medium text-white">
+                  Run <b>2-Wave Peer LLM Minds</b> — observers warn neighbors, and residents physically halt or detour.
+                </div>
+              </div>
+              <div className="flex items-center gap-2">
+                <button
+                  disabled={thinkBusy}
+                  onClick={runThinkAll}
+                  className="flex items-center gap-2 rounded-xl bg-[#d89b52] px-4 py-2.5 font-mono text-[10.5px] font-extrabold text-[#111317] shadow-lg transition hover:bg-[#e5ae68] disabled:opacity-60"
+                >
+                  <Sparkles className="h-4 w-4" />
+                  {thinkBusy ? "2 WAVES THINKING…" : "Simulate Live Minds (8 LLM)"}
+                </button>
+                <button
+                  onClick={runAiInvestigation}
+                  className="rounded-xl border border-white/20 bg-white/10 px-3.5 py-2.5 font-mono text-[10px] font-bold text-white hover:bg-white/15"
+                >
+                  Investigate →
+                </button>
+              </div>
+            </>
+          ) : (
+            <>
+              <div className="min-w-0 flex-1">
+                <div className="flex flex-wrap items-center gap-2 font-mono text-[8.5px]">
+                  <span className="h-2 w-2 rounded-full" style={{ backgroundColor: activeThought.color }} />
+                  <b className="text-white">{activeThought.resident_name}</b>
+                  <span className="rounded bg-white/10 px-1.5 py-0.5 text-[#9fb3c8]">Wave {activeThought.wave || 1}</span>
+                  <span className="rounded bg-[#d89b52]/20 px-1.5 py-0.5 font-bold text-[#f0be7d]">{activeThought.chosen_action}</span>
+                  {activeThought.reported_to_parent && <span className="rounded bg-[#c0392b] px-1.5 py-0.5 font-bold text-white">REPORTED</span>}
+                </div>
+                <div className="mt-1 truncate text-[12px] italic text-[#f5efe2]">“{activeThought.reason}”</div>
+                <div className="mt-0.5 flex flex-wrap items-center gap-2 font-mono text-[8px] text-[#5eead4]">
+                  <span>PROOF: {thinkBatch!.live_llm_count}/{thinkBatch!.agent_count} live LLM ({(thinkBatch!.elapsed_total_ms / 1000).toFixed(1)}s) · {activeThought.llm_provider}</span>
+                  {activeThought.peer_alert_received && <span className="text-[#f0be7d]">· Peer alert received!</span>}
+                </div>
+              </div>
+              <div className="flex items-center gap-1.5">
+                <button onClick={() => setRawProofOpen(true)} className="flex items-center gap-1 rounded-xl border border-[#5eead4]/40 bg-[#2a9d8f]/15 px-2.5 py-2 font-mono text-[9px] font-bold text-[#5eead4]">
+                  <Code2 className="h-3.5 w-3.5" /> Raw JSON
+                </button>
+                <button onClick={() => setAutoFollow((f) => !f)} className={`rounded-xl border p-2 ${autoFollow ? "border-[#d89b52] text-[#f0be7d]" : "border-white/15 text-white/60"}`} title="Toggle Camera Follow">
+                  <LocateFixed className="h-3.5 w-3.5" />
+                </button>
+                <div className="flex items-center rounded-xl border border-white/15 bg-white/5 font-mono text-[10px]">
+                  <button onClick={() => { setFollowIdx((i) => (i - 1 + thinkBatch!.decisions.length) % thinkBatch!.decisions.length); setAutoFollow(true); }} className="px-2 py-1.5 hover:bg-white/10"><ChevronLeft className="h-3.5 w-3.5" /></button>
+                  <span className="px-1 font-bold">{followIdx + 1}/{thinkBatch!.decisions.length}</span>
+                  <button onClick={() => { setFollowIdx((i) => (i + 1) % thinkBatch!.decisions.length); setAutoFollow(true); }} className="px-2 py-1.5 hover:bg-white/10"><ChevronRight className="h-3.5 w-3.5" /></button>
+                </div>
+                <button onClick={runAiInvestigation} className="rounded-xl bg-[#d89b52] px-3.5 py-2 font-mono text-[10px] font-extrabold text-[#111317] hover:bg-[#e5ae68]">
+                  2. Investigate →
+                </button>
+              </div>
+            </>
+          )}
+        </footer>
+      )}
+
+      {/* RAW PROMPT & RESPONSE PROOF MODAL */}
+      {rawProofOpen && activeThought && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/65 p-4 backdrop-blur-md">
+          <div className="max-h-[85vh] w-[720px] max-w-[96vw] overflow-y-auto rounded-2xl border border-white/15 bg-[#0e1218] p-5 shadow-2xl">
+            <div className="flex items-center justify-between border-b border-white/10 pb-2.5">
+              <div className="font-mono text-[11px] font-bold text-[#5eead4]">
+                RAW LIVE LLM PROOF · {activeThought.resident_name} ({activeThought.llm_provider} · {activeThought.latency_ms}ms)
+              </div>
+              <button onClick={() => setRawProofOpen(false)} className="text-[#eae5da]/60 hover:text-white"><X className="h-4 w-4" /></button>
+            </div>
+            <div className="mt-3 font-mono text-[9px] text-[#f0be7d]">EXACT PROMPT SENT TO LLM:</div>
+            <pre className="mt-1 whitespace-pre-wrap rounded-xl bg-black/50 p-3 font-mono text-[9.5px] text-[#eae5da]/85">{activeThought.raw_prompt || "—"}</pre>
+            <div className="mt-3 font-mono text-[9px] text-[#5eead4]">EXACT JSON RETURNED BY LLM:</div>
+            <pre className="mt-1 whitespace-pre-wrap rounded-xl bg-black/50 p-3 font-mono text-[9.5px] text-[#99f6e4]">{activeThought.raw_response || "{}"}</pre>
+          </div>
+        </div>
+      )}
+
+      <OsmContextDrawer open={osmOpen} onClose={() => setOsmOpen(false)} />
+
+      {err && masterplan && (
+        <div className="fixed left-1/2 top-16 z-50 -translate-x-1/2 rounded-xl border border-[#c0392b]/70 bg-[#1a1111]/95 px-3 py-1.5 font-mono text-[10px] text-[#fca5a5]">
+          {err}
+          <button onClick={() => setErr(null)} className="ml-3 underline">dismiss</button>
         </div>
       )}
     </div>

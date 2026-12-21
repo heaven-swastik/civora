@@ -257,8 +257,8 @@ def inject_fault(req: InjectFaultRequest):
             "event_type": "TRAFFIC_GRIDLOCK",
             "severity": "HIGH" if sm["ambulance_blocked_edges"] > 0 else "MEDIUM",
             "title": "Road Gridlock & Parent-Child Pickup Cascade",
-            "reporter_name": "Priya Roy & Vikram Das",
-            "reporter_role": "Working Parent & Ambulance Driver",
+            "reporter_name": "Priya Sen & Vikram Mitra",
+            "reporter_role": "Working Parent & Ambulance Paramedic",
             "area_label": "NH12 / Behala Arterial Cross-Lane",
             "lon": lon,
             "lat": lat,
@@ -387,13 +387,13 @@ def fast_forward_days(req: FastForwardRequest):
 
     # Realistic multi-day urban episodes (rotates day/night & weather shocks so laptop never stays on 24x7!)
     episodes: list[tuple[int, str, TimeSlot, WeatherMode, str, str, str, str]] = [
-        (1, "08:30 Morning Rush", "morning_rush", "clear", "baseline", "TRAFFIC_GRIDLOCK", "Priya Roy", "Working Parent (HH_01)"),
-        (2, "13:15 Summer Heatwave", "midday", "heatwave", "aging_ward", "CLINIC_OVERLOAD", "Tapan Ghosh", "Shopkeeper (HH_04)"),
-        (3, "18:20 Monsoon Downpour", "evening_peak", "monsoon_rain", "baseline", "DRAINAGE_FLOOD", "Vikram Das", "Ambulance Driver (HH_02)"),
-        (4, "22:30 Night Lockout", "night", "clear", "maternal_priority", "HOSPITAL_DISCONNECT", "Ananya Das", "Maternal Care (HH_02)"),
-        (5, "18:40 Weekend Housing Surge", "evening_peak", "clear", "housing_surge", "TRAFFIC_GRIDLOCK", "Meera Sen", "Working Parent (HH_03)"),
-        (6, "23:10 Storm + Night Closure", "night", "monsoon_rain", "aging_ward", "HOSPITAL_DISCONNECT", "Bimal Roy", "Elderly Chronic-Care (HH_01)"),
-        (7, "08:15 School Bell Peak", "morning_rush", "monsoon_rain", "baseline", "HOUSEHOLD_CASCADE", "Aarav Roy", "Child Student (HH_01)"),
+        (1, "08:30 Morning Rush", "morning_rush", "clear", "baseline", "TRAFFIC_GRIDLOCK", "Priya Sen", "Working Parent (HH_01)"),
+        (2, "13:15 Summer Heatwave", "midday", "heatwave", "aging_ward", "CLINIC_OVERLOAD", "Tapan Paul", "Grocer (HH_08)"),
+        (3, "18:20 Monsoon Downpour", "evening_peak", "monsoon_rain", "baseline", "DRAINAGE_FLOOD", "Vikram Mitra", "Ambulance Paramedic (HH_07)"),
+        (4, "22:30 Night Lockout", "night", "clear", "maternal_priority", "HOSPITAL_DISCONNECT", "Ananya Das", "Expecting Mother (HH_03)"),
+        (5, "18:40 Weekend Housing Surge", "evening_peak", "clear", "housing_surge", "TRAFFIC_GRIDLOCK", "Meera Ghosh", "Teacher (HH_04)"),
+        (6, "23:10 Storm + Night Closure", "night", "monsoon_rain", "aging_ward", "HOSPITAL_DISCONNECT", "Bimal Roy", "Retired BP Patient (HH_02)"),
+        (7, "08:15 School Bell Peak", "morning_rush", "monsoon_rain", "baseline", "HOUSEHOLD_CASCADE", "Aarav Ghosh", "School Student (HH_04)"),
     ][:days]
 
     created: list[dict[str, Any]] = []

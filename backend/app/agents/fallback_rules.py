@@ -169,13 +169,24 @@ def rule_based_proposals(
             critic_notes=["Low capex; coordinate with local school boards."],
         ))
 
-    # Clamp coordinates inside city bounds on revision round >= 2 (demonstrates real Critic -> Planner revision!)
+    # Pick underserved residential POI >= 250 m from existing health facilities on revision round >= 2
+    from app.sim.graph import haversine_m
+
     b = city["bounds"]
     safe_lon = min(max(c_lon, b["min_lon"] + 0.001), b["max_lon"] - 0.001)
     safe_lat = min(max(c_lat, b["min_lat"] + 0.001), b["max_lat"] - 0.001)
     if revision_round >= 2:
-        # On revision, avoid placing a new clinic right next to an existing one (<250m)
-        safe_lon = round((safe_lon + b["min_lon"] + 0.003) / 2.0, 6)
+        existing_health = [p for p in city["pois"] if p["semantic_type"] in ("clinic", "hospital")]
+        res_pois = [p for p in city["pois"] if p["semantic_type"] == "residential"]
+        far_candidates = []
+        for rp in res_pois:
+            min_d = min((haversine_m(rp["lon"], rp["lat"], ex["lon"], ex["lat"]) for ex in existing_health), default=9999.0)
+            if min_d >= 250.0:
+                far_candidates.append((min_d, rp))
+        if far_candidates:
+            far_candidates.sort(key=lambda item: item[0], reverse=True)
+            chosen = far_candidates[0][1]
+            safe_lon, safe_lat = float(chosen["lon"]), float(chosen["lat"])
 
     proposals.append(InterventionProposal(
         intervention_id="INT_ADD_CLINIC",

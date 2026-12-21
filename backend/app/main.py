@@ -1,13 +1,14 @@
 """FastAPI entrypoint for Living City Backend v3.0."""
 from contextlib import asynccontextmanager
-from pathlib import Path
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.middleware.gzip import GZipMiddleware
-from fastapi.responses import FileResponse, Response
+from fastapi.responses import Response
 
+from app.api.demo_ml import router as demo_ml_router
 from app.api.judge_events import router as judge_router
 from app.api.masterplan import router as masterplan_router
+from app.api.resident_life import router as life_router
 from app.api.residents import router as residents_router
 from app.api.routes import router
 from app.config import settings
@@ -47,13 +48,10 @@ app.include_router(router)
 app.include_router(residents_router)
 app.include_router(judge_router)
 app.include_router(masterplan_router)
+app.include_router(life_router)
+app.include_router(demo_ml_router)
 
 
 @app.get("/favicon.ico", include_in_schema=False)
 def favicon():
     return Response(status_code=204)
-
-
-@app.get("/preview", include_in_schema=False)
-def serve_preview():
-    return FileResponse(Path(__file__).resolve().parent.parent / "preview_3d" / "index.html")

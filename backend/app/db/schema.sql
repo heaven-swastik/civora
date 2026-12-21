@@ -154,3 +154,37 @@ CREATE TABLE IF NOT EXISTS planner_lessons (
     lesson_text TEXT NOT NULL,
     created_at TEXT NOT NULL
 );
+
+CREATE TABLE IF NOT EXISTS resident_life_log (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    sim_day INTEGER NOT NULL,
+    time_label TEXT NOT NULL,
+    weather TEXT NOT NULL,
+    design_id TEXT NOT NULL,
+    resident_id TEXT NOT NULL,
+    resident_name TEXT NOT NULL,
+    resident_role TEXT NOT NULL,
+    activity TEXT NOT NULL,
+    usual_route TEXT NOT NULL,
+    chosen_action TEXT NOT NULL,
+    chosen_route TEXT NOT NULL,
+    water_depth_m REAL NOT NULL DEFAULT 0.0,
+    delay_min REAL NOT NULL DEFAULT 0.0,
+    mood TEXT NOT NULL DEFAULT 'calm',
+    reason TEXT NOT NULL,
+    reported_to_parent INTEGER NOT NULL DEFAULT 0,
+    complaint_headline TEXT NOT NULL DEFAULT '',
+    llm_provider TEXT NOT NULL DEFAULT 'deterministic',
+    created_at TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS report_snapshots (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    slot TEXT NOT NULL,
+    label TEXT NOT NULL,
+    design_id TEXT NOT NULL,
+    weather TEXT NOT NULL,
+    metrics_json TEXT NOT NULL DEFAULT '{}',
+    image_data_url TEXT NOT NULL,
+    created_at TEXT NOT NULL
+);

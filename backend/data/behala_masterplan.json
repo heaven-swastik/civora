@@ -1,9 +1,9 @@
 {
   "masterplan_id": "behala_parcel_01",
   "title": "Proposed Development 01 — Behala, Kolkata",
-  "subtitle": "Ward 130 Sub-Corridor · 180 × 140 m Masterplan Parcel (Anchored to Real OSM Context)",
+  "subtitle": "Ward 130 Sub-Corridor · 260 × 200 m Expanded Masterplan (Anchored to Real OSM Context)",
   "geo_anchor": { "lon": 88.3136, "lat": 22.4872, "city": "Kolkata, India" },
-  "site_bounds": { "min_x": -90, "max_x": 90, "min_z": -70, "max_z": 70 },
+  "site_bounds": { "min_x": -130, "max_x": 130, "min_z": -100, "max_z": 100 },
   "provenance_note": "Parcel layout, drainage cells, and 16 named residents are explicit SCENARIO_PARAM / SYNTHETIC_ASSUMPTION inputs for pre-construction stress testing; anchored to real Behala OSM corridor context.",
 
   "buildings": [
@@ -17,7 +17,14 @@
     { "id": "CLINIC_001", "name": "Chabi Primary Health Annex", "kind": "clinic", "x": 54, "z": -34, "w": 20, "d": 14, "floors": 2, "floor_h": 3.8, "color": "#e6ecea", "accent": "#2d6a4f", "occupancy": 45, "open_hour": 10.5, "close_hour": 17.5, "is_24x7": false, "style": "clinic_modern" },
     { "id": "MARKET_001", "name": "Chowrasta Daily Market", "kind": "market", "x": -56, "z": -2, "w": 20, "d": 18, "floors": 2, "floor_h": 3.8, "color": "#ded3c2", "accent": "#7a5c3e", "occupancy": 120, "open_hour": 7.0, "close_hour": 21.0, "style": "market_awning" },
     { "id": "COMM_001", "name": "Ward Community Hall", "kind": "community", "x": 18, "z": 38, "w": 20, "d": 13, "floors": 2, "floor_h": 3.8, "color": "#dcd6cc", "accent": "#46586b", "occupancy": 90, "open_hour": 8.0, "close_hour": 21.0, "style": "plaster_modern" },
-    { "id": "HOSP_GATE", "name": "Diamond Harbour Rd Hospital Exit", "kind": "hospital_gate", "x": -82, "z": 8, "w": 8, "d": 12, "floors": 1, "floor_h": 3.5, "color": "#cbd5d0", "accent": "#1f7a6d", "occupancy": 0, "is_24x7": true, "style": "gate_pavilion" }
+    { "id": "HOSP_GATE", "name": "Diamond Harbour Rd Hospital Exit", "kind": "hospital_gate", "x": -82, "z": 8, "w": 8, "d": 12, "floors": 1, "floor_h": 3.5, "color": "#cbd5d0", "accent": "#1f7a6d", "occupancy": 0, "is_24x7": true, "style": "gate_pavilion" },
+    { "id": "OFFICE_001", "name": "Behala Tech & Business Park", "kind": "office", "x": 102, "z": -18, "w": 24, "d": 18, "floors": 6, "floor_h": 3.5, "color": "#cfd8dc", "accent": "#264653", "occupancy": 320, "open_hour": 8.0, "close_hour": 21.0, "style": "glass_office" },
+    { "id": "PARTY_HUB", "name": "Parkside Cafe & Social Terrace", "kind": "social", "x": 100, "z": 28, "w": 22, "d": 16, "floors": 2, "floor_h": 4.0, "color": "#e9dcc9", "accent": "#d89b52", "occupancy": 110, "open_hour": 16.0, "close_hour": 23.5, "style": "market_awning" },
+    { "id": "METRO_001", "name": "Behala Chowrasta Transit Hub", "kind": "transit", "x": -104, "z": -32, "w": 24, "d": 16, "floors": 2, "floor_h": 4.4, "color": "#dce4e8", "accent": "#2a9d8f", "occupancy": 280, "open_hour": 5.5, "close_hour": 23.0, "style": "clinic_modern" },
+    { "id": "RES_N_A", "name": "Dakshinayan Tower A", "kind": "residential", "x": -24, "z": -74, "w": 24, "d": 14, "floors": 7, "floor_h": 3.2, "color": "#d6c8b8", "accent": "#8c4a32", "occupancy": 140, "style": "balcony_brick" },
+    { "id": "RES_N_B", "name": "Dakshinayan Tower B", "kind": "residential", "x": 24, "z": -74, "w": 24, "d": 14, "floors": 6, "floor_h": 3.2, "color": "#dad4c8", "accent": "#4a5d54", "occupancy": 118, "style": "plaster_modern" },
+    { "id": "PHARM_001", "name": "24×7 Corner Pharmacy", "kind": "clinic", "x": -96, "z": 42, "w": 18, "d": 13, "floors": 2, "floor_h": 3.4, "color": "#e3ece9", "accent": "#2a9d8f", "occupancy": 25, "is_24x7": true, "style": "clinic_modern" },
+    { "id": "RES_S_A", "name": "Greenfield Residency", "kind": "residential", "x": 62, "z": 72, "w": 24, "d": 15, "floors": 5, "floor_h": 3.2, "color": "#d4cbc0", "accent": "#6b5b4f", "occupancy": 96, "style": "balcony_brick" }
   ],
 
   "plaza": { "id": "PLAZA_001", "name": "Central Neighbourhood Plaza & Pond", "x": -18, "z": 2, "w": 26, "d": 22 },
@@ -35,7 +42,11 @@
     { "id": "N_EAST_N", "x": 44, "z": -22, "label": "Chabi Clinic Approach" },
     { "id": "N_EAST_M", "x": 44, "z": 8, "label": "East Spine Junction", "drain_cell_id": "DRAIN_002" },
     { "id": "N_EAST_S", "x": 44, "z": 24, "label": "Eastgate Corner" },
-    { "id": "N_FAR_E", "x": 70, "z": 8, "label": "Shyamal Enclave Gate" }
+    { "id": "N_FAR_E", "x": 70, "z": 8, "label": "Shyamal Enclave Gate" },
+    { "id": "N_TECH_E", "x": 86, "z": -22, "label": "Behala Tech Park Gate" },
+    { "id": "N_PARTY_E", "x": 86, "z": 24, "label": "Parkside Cafe & Party Hub" },
+    { "id": "N_METRO_W", "x": -78, "z": -22, "label": "Chowrasta Metro Transit Hub" },
+    { "id": "N_RING_N", "x": 14, "z": -54, "label": "Dakshinayan North Boulevard" }
   ],
 
   "roads": [
@@ -55,7 +66,16 @@
     { "id": "ROAD_014", "from": "N_SCHOOL_N", "to": "JUNCTION_002", "name": "School Crossing Link", "width_m": 5.5, "kind": "local", "ped_allowed": true, "amb_allowed": true, "drain_cell_id": "DRAIN_004" },
     { "id": "ROAD_015", "from": "JUNCTION_002", "to": "N_COMM_S", "name": "South Crossing Link", "width_m": 5.5, "kind": "local", "ped_allowed": true, "amb_allowed": true, "drain_cell_id": "DRAIN_004" },
     { "id": "ROAD_016", "from": "N_EAST_M", "to": "N_EAST_S", "name": "East Spine South", "width_m": 5.5, "kind": "local", "ped_allowed": true, "amb_allowed": true, "drain_cell_id": "DRAIN_002" },
-    { "id": "FOOT_001", "from": "N_PLAZA_N", "to": "N_PLAZA_S", "name": "Plaza Pedestrian Promenade", "width_m": 4.2, "kind": "footpath", "ped_allowed": true, "amb_allowed": false }
+    { "id": "FOOT_001", "from": "N_PLAZA_N", "to": "N_PLAZA_S", "name": "Plaza Pedestrian Promenade", "width_m": 4.2, "kind": "footpath", "ped_allowed": true, "amb_allowed": false },
+    { "id": "ROAD_017", "from": "N_EAST_N", "to": "N_TECH_E", "name": "Tech Park Boulevard", "width_m": 8.0, "kind": "arterial", "ped_allowed": true, "amb_allowed": true },
+    { "id": "ROAD_018", "from": "N_TECH_E", "to": "N_FAR_E", "name": "East Ring North", "width_m": 7.5, "kind": "collector", "ped_allowed": true, "amb_allowed": true },
+    { "id": "ROAD_019", "from": "N_FAR_E", "to": "N_PARTY_E", "name": "Party Terrace Approach", "width_m": 7.5, "kind": "collector", "ped_allowed": true, "amb_allowed": true },
+    { "id": "ROAD_020", "from": "N_EAST_S", "to": "N_PARTY_E", "name": "Social Venue Link", "width_m": 7.0, "kind": "collector", "ped_allowed": true, "amb_allowed": true },
+    { "id": "ROAD_021", "from": "N_METRO_W", "to": "N_WEST_N", "name": "Metro Station Feeder", "width_m": 8.0, "kind": "arterial", "ped_allowed": true, "amb_allowed": true },
+    { "id": "ROAD_022", "from": "N_METRO_W", "to": "N_HWY_W", "name": "Transit West Spine", "width_m": 8.0, "kind": "arterial", "ped_allowed": true, "amb_allowed": true },
+    { "id": "ROAD_023", "from": "N_WEST_N", "to": "N_RING_N", "name": "Outer North Ring West", "width_m": 7.5, "kind": "collector", "ped_allowed": true, "amb_allowed": true },
+    { "id": "ROAD_024", "from": "N_RING_N", "to": "N_SCHOOL_N", "name": "North School Bypass", "width_m": 6.5, "kind": "collector", "ped_allowed": true, "amb_allowed": true },
+    { "id": "ROAD_025", "from": "N_RING_N", "to": "N_TECH_E", "name": "Outer North Ring East", "width_m": 7.5, "kind": "collector", "ped_allowed": true, "amb_allowed": true }
   ],
 
   "drain_cells": [
@@ -82,49 +102,239 @@
   ],
 
   "residents": [
-    { "id": "R-001", "name": "Maya Sen", "age": 9, "role": "School Student", "household": "HH_01", "home_node": "N_COMM_S", "dest_morning": "N_SCHOOL_N", "dest_midday": "N_SCHOOL_N", "dest_evening": "N_COMM_S", "dest_night": "N_COMM_S", "walk_speed_mps": 1.15, "mobility": "child_assisted", "color": "#e07a5f", "coat": "#3d405b", "height": 1.38 },
-    { "id": "R-002", "name": "Priya Sen", "age": 37, "role": "Working Parent", "household": "HH_01", "home_node": "N_COMM_S", "dest_morning": "N_SCHOOL_N", "dest_midday": "N_MKT", "dest_evening": "N_SCHOOL_N", "dest_night": "N_COMM_S", "walk_speed_mps": 1.40, "mobility": "standard", "color": "#2a9d8f", "coat": "#264653", "height": 1.66 },
-    { "id": "R-003", "name": "Bimal Roy", "age": 72, "role": "Retired BP Patient", "household": "HH_02", "home_node": "N_EAST_S", "dest_morning": "N_PLAZA_S", "dest_midday": "N_EAST_N", "dest_evening": "N_EAST_N", "dest_night": "N_HWY_W", "walk_speed_mps": 0.80, "mobility": "slow_cane", "color": "#c0392b", "coat": "#4a4e69", "height": 1.68 },
-    { "id": "R-004", "name": "Rohan Das", "age": 32, "role": "Delivery Commuter", "household": "HH_03", "home_node": "N_WEST_S", "dest_morning": "N_MKT", "dest_midday": "N_EAST_M", "dest_evening": "N_WEST_S", "dest_night": "N_HWY_W", "walk_speed_mps": 1.55, "mobility": "standard", "color": "#457b9d", "coat": "#1d3557", "height": 1.75 },
-    { "id": "R-005", "name": "Ananya Das", "age": 29, "role": "Expecting Mother", "household": "HH_03", "home_node": "N_WEST_S", "dest_morning": "N_EAST_N", "dest_midday": "N_WEST_S", "dest_evening": "N_PLAZA_S", "dest_night": "N_HWY_W", "walk_speed_mps": 0.95, "mobility": "maternal_priority", "color": "#d89b52", "coat": "#6d597a", "height": 1.63 },
-    { "id": "R-006", "name": "Aarav Ghosh", "age": 8, "role": "School Student", "household": "HH_04", "home_node": "N_EAST_S", "dest_morning": "N_SCHOOL_N", "dest_midday": "N_SCHOOL_N", "dest_evening": "N_EAST_S", "dest_night": "N_EAST_S", "walk_speed_mps": 1.12, "mobility": "child_assisted", "color": "#f4a261", "coat": "#2b2d42", "height": 1.35 },
-    { "id": "R-007", "name": "Meera Ghosh", "age": 35, "role": "Teacher", "household": "HH_04", "home_node": "N_EAST_S", "dest_morning": "N_SCHOOL_N", "dest_midday": "N_SCHOOL_N", "dest_evening": "N_MKT", "dest_night": "N_EAST_S", "walk_speed_mps": 1.38, "mobility": "standard", "color": "#52796f", "coat": "#354f52", "height": 1.64 },
-    { "id": "R-008", "name": "Dr. Amit Bose", "age": 45, "role": "Annex Physician", "household": "HH_05", "home_node": "N_WEST_N", "dest_morning": "N_EAST_N", "dest_midday": "N_EAST_N", "dest_evening": "N_EAST_N", "dest_night": "N_WEST_N", "walk_speed_mps": 1.42, "mobility": "standard", "color": "#eae5da", "coat": "#2b3a4a", "height": 1.76 },
-    { "id": "R-009", "name": "Kamala Devi", "age": 76, "role": "Solo Senior", "household": "HH_06", "home_node": "N_FAR_E", "dest_morning": "N_MKT", "dest_midday": "N_EAST_N", "dest_evening": "N_EAST_N", "dest_night": "N_HWY_W", "walk_speed_mps": 0.72, "mobility": "wheelchair_or_slow", "color": "#9e2a2b", "coat": "#540b0e", "height": 1.56 },
-    { "id": "R-010", "name": "Vikram Mitra", "age": 34, "role": "Ambulance Paramedic", "household": "HH_07", "home_node": "N_HWY_W", "dest_morning": "N_EAST_N", "dest_midday": "N_SCHOOL_N", "dest_evening": "N_EAST_S", "dest_night": "N_EAST_S", "walk_speed_mps": 1.60, "mobility": "emergency_vehicle", "color": "#e63946", "coat": "#1d3557", "height": 1.78 },
-    { "id": "R-011", "name": "Tapan Paul", "age": 52, "role": "Grocer", "household": "HH_08", "home_node": "N_COMM_S", "dest_morning": "N_MKT", "dest_midday": "N_MKT", "dest_evening": "N_MKT", "dest_night": "N_COMM_S", "walk_speed_mps": 1.25, "mobility": "standard", "color": "#606c38", "coat": "#283618", "height": 1.70 },
-    { "id": "R-012", "name": "Ritika Nair", "age": 24, "role": "Nurse", "household": "HH_09", "home_node": "N_PLAZA_N", "dest_morning": "N_EAST_N", "dest_midday": "N_EAST_N", "dest_evening": "N_HWY_W", "dest_night": "N_PLAZA_N", "walk_speed_mps": 1.48, "mobility": "standard", "color": "#3a86ff", "coat": "#1b263b", "height": 1.65 },
-    { "id": "R-013", "name": "Subrata Roy", "age": 41, "role": "Shop Owner", "household": "HH_02", "home_node": "N_EAST_S", "dest_morning": "N_MKT", "dest_midday": "N_MKT", "dest_evening": "N_EAST_S", "dest_night": "N_EAST_S", "walk_speed_mps": 1.32, "mobility": "standard", "color": "#bc6c25", "coat": "#3e2723", "height": 1.72 },
-    { "id": "R-014", "name": "Nisha Pal", "age": 19, "role": "College Student", "household": "HH_10", "home_node": "N_WEST_N", "dest_morning": "N_HWY_W", "dest_midday": "N_COMM_S", "dest_evening": "N_PLAZA_S", "dest_night": "N_WEST_N", "walk_speed_mps": 1.48, "mobility": "standard", "color": "#8338ec", "coat": "#2f2a44", "height": 1.62 },
-    { "id": "R-015", "name": "Dipak Kundu", "age": 61, "role": "Evening Walker", "household": "HH_11", "home_node": "N_PLAZA_N", "dest_morning": "N_PLAZA_S", "dest_midday": "N_MKT", "dest_evening": "N_PLAZA_S", "dest_night": "N_EAST_N", "walk_speed_mps": 1.05, "mobility": "standard_senior", "color": "#457b9d", "coat": "#333533", "height": 1.69 },
-    { "id": "R-016", "name": "Sana Khatun", "age": 27, "role": "Community Volunteer", "household": "HH_12", "home_node": "N_FAR_E", "dest_morning": "N_COMM_S", "dest_midday": "N_SCHOOL_N", "dest_evening": "N_COMM_S", "dest_night": "N_FAR_E", "walk_speed_mps": 1.38, "mobility": "standard", "color": "#2d6a4f", "coat": "#1b4332", "height": 1.61 }
+    {
+      "id": "R-001", "name": "Maya Sen", "age": 9, "role": "School Student", "household": "HH_01",
+      "house_no": "H-102 · Subarna Terrace", "building_id": "BLDG_004", "job": "Class 4 Student (Behala Model Primary)",
+      "lifestyle": "Assisted School Walker", "decision_priority": "Child Safety First", "risk_tolerance": "LOW",
+      "daily_routine": "08:42 School → 13:15 School → 17:45 Home → 22:30 Home",
+      "report_threshold": "Water ≥ 0.10m at school crossing or unsafe road detour",
+      "thinking_profile": "Avoids standing water above ankle height; prefers waiting for parent escort or rerouting via raised boardwalk/safe footways before attempting a flooded crossing. Escalates immediately when school access fails.",
+      "home_node": "N_COMM_S", "dest_morning": "N_SCHOOL_N", "dest_midday": "N_SCHOOL_N", "dest_evening": "N_COMM_S", "dest_night": "N_COMM_S", "walk_speed_mps": 1.15, "mobility": "child_assisted", "color": "#e07a5f", "coat": "#3d405b", "height": 1.38
+    },
+    {
+      "id": "R-002", "name": "Priya Sen", "age": 37, "role": "Working Parent", "household": "HH_01",
+      "house_no": "H-102 · Subarna Terrace", "building_id": "BLDG_004", "job": "Retail Bank Operations Officer",
+      "lifestyle": "Caregiver & Peak Commuter", "decision_priority": "School-Run Reliability", "risk_tolerance": "LOW",
+      "daily_routine": "08:42 School Drop → 13:15 Market → 17:45 School Pickup → 22:30 Home",
+      "report_threshold": "Any crossing flood ≥ 0.10m affecting child escort or >8 min delay",
+      "thinking_profile": "Balances Maya's safety with work punctuality. Checks previous-day flood memory before leaving home; chooses earlier departure or alternate dry path if Central Blvd flooded yesterday.",
+      "home_node": "N_COMM_S", "dest_morning": "N_SCHOOL_N", "dest_midday": "N_MKT", "dest_evening": "N_SCHOOL_N", "dest_night": "N_COMM_S", "walk_speed_mps": 1.40, "mobility": "standard", "color": "#2a9d8f", "coat": "#264653", "height": 1.66
+    },
+    {
+      "id": "R-003", "name": "Bimal Roy", "age": 72, "role": "Retired BP Patient", "household": "HH_02",
+      "house_no": "H-301 · Eastgate Homes", "building_id": "BLDG_005", "job": "Retired PWD Civil Engineer",
+      "lifestyle": "Slow-Mobility Senior", "decision_priority": "Zero Slip Risk & Clinic Access", "risk_tolerance": "LOW",
+      "daily_routine": "08:42 Plaza Walk → 13:15 Chabi Clinic → 17:45 Clinic Check → 22:30 Hosp. Exit",
+      "report_threshold": "Closed clinic after 17:30 or flooded street ≥ 0.08m",
+      "thinking_profile": "Walks at 0.80 m/s with a cane; strongly avoids wet uneven crossings and long detours. Remembers closed clinic hours vividly and immediately flags emergency-access gaps to the ward command.",
+      "home_node": "N_EAST_S", "dest_morning": "N_PLAZA_S", "dest_midday": "N_EAST_N", "dest_evening": "N_EAST_N", "dest_night": "N_HWY_W", "walk_speed_mps": 0.80, "mobility": "slow_cane", "color": "#c0392b", "coat": "#4a4e69", "height": 1.68
+    },
+    {
+      "id": "R-004", "name": "Rohan Das", "age": 32, "role": "Delivery Commuter", "household": "HH_03",
+      "house_no": "H-204 · Parnashree Heights", "building_id": "BLDG_003", "job": "Tech Logistics & Field Coordinator",
+      "lifestyle": "Office + Evening Social Commuter", "decision_priority": "Time & Route Predictability", "risk_tolerance": "MEDIUM",
+      "daily_routine": "08:42 Tech Park / Market → 13:15 East Spine → 19:30 Parkside Cafe → 22:30 Hosp. Exit",
+      "report_threshold": "Unexpected waterlogging ≥ 0.10m on habitual Central Blvd route",
+      "thinking_profile": "Forms strong route habits on dry days (baseline memory). When surprise monsoon rain floods his usual corridor during an evening trip, he contrasts it against prior clear days, detours via North Ring, and files a ticket.",
+      "home_node": "N_WEST_S", "dest_morning": "N_MKT", "dest_midday": "N_EAST_M", "dest_evening": "N_WEST_S", "dest_night": "N_HWY_W", "walk_speed_mps": 1.55, "mobility": "standard", "color": "#457b9d", "coat": "#1d3557", "height": 1.75
+    },
+    {
+      "id": "R-005", "name": "Ananya Das", "age": 29, "role": "Expecting Mother", "household": "HH_03",
+      "house_no": "H-204 · Parnashree Heights", "building_id": "BLDG_003", "job": "Junior Urban Architect (Maternity Leave)",
+      "lifestyle": "Maternal Care Priority", "decision_priority": "Reliable 24×7 Clinic Access", "risk_tolerance": "LOW",
+      "daily_routine": "08:42 Chabi Clinic → 13:15 Home Rest → 17:45 Plaza Walk → 22:30 Hosp. Exit",
+      "report_threshold": "Chabi Annex locked or maternal travel time >12 min",
+      "thinking_profile": "Refuses high-risk wading during monsoon due to pregnancy safety. Prioritizes nearby 24×7 primary care over distant hospital transfers; strongly flags evening/night clinic lockouts.",
+      "home_node": "N_WEST_S", "dest_morning": "N_EAST_N", "dest_midday": "N_WEST_S", "dest_evening": "N_PLAZA_S", "dest_night": "N_HWY_W", "walk_speed_mps": 0.95, "mobility": "maternal_priority", "color": "#d89b52", "coat": "#6d597a", "height": 1.63
+    },
+    {
+      "id": "R-006", "name": "Aarav Ghosh", "age": 8, "role": "School Student", "household": "HH_04",
+      "house_no": "H-302 · Eastgate Homes", "building_id": "BLDG_005", "job": "Class 3 Student (Behala Model Primary)",
+      "lifestyle": "Parent-Escorted Child", "decision_priority": "Safe Dry Footpath", "risk_tolerance": "LOW",
+      "daily_routine": "08:42 School → 13:15 School → 17:45 Home → 22:30 Home",
+      "report_threshold": "Water ≥ 0.10m on school approach road",
+      "thinking_profile": "Relies on parent Meera for storm routing decisions. Halts at curb when Central Blvd puddles cross 0.10m and reports disrupted morning arrival to the school/ward desk.",
+      "home_node": "N_EAST_S", "dest_morning": "N_SCHOOL_N", "dest_midday": "N_SCHOOL_N", "dest_evening": "N_EAST_S", "dest_night": "N_EAST_S", "walk_speed_mps": 1.12, "mobility": "child_assisted", "color": "#f4a261", "coat": "#2b2d42", "height": 1.35
+    },
+    {
+      "id": "R-007", "name": "Meera Ghosh", "age": 35, "role": "Teacher", "household": "HH_04",
+      "house_no": "H-302 · Eastgate Homes", "building_id": "BLDG_005", "job": "Primary School Mathematics Teacher",
+      "lifestyle": "Dual-Shift Educator & Parent", "decision_priority": "On-Time School Opening", "risk_tolerance": "MEDIUM",
+      "daily_routine": "08:42 School → 13:15 School → 17:45 Market → 22:30 Home",
+      "report_threshold": "Flooding blocking school drop-off gate or >10 min delay",
+      "thinking_profile": "Tracks recurring school-gate waterlogging across days. Tolerates light rain with an umbrella, but escalates systemic saucer ponding because it disrupts dozens of students arriving together.",
+      "home_node": "N_EAST_S", "dest_morning": "N_SCHOOL_N", "dest_midday": "N_SCHOOL_N", "dest_evening": "N_MKT", "dest_night": "N_EAST_S", "walk_speed_mps": 1.38, "mobility": "standard", "color": "#52796f", "coat": "#354f52", "height": 1.64
+    },
+    {
+      "id": "R-008", "name": "Dr. Amit Bose", "age": 45, "role": "Annex Physician", "household": "HH_05",
+      "house_no": "H-108 · Banyan Court A", "building_id": "BLDG_001", "job": "General Physician (Chabi Primary Annex)",
+      "lifestyle": "Clinical Duty Commuter", "decision_priority": "Clinic Shift Continuity", "risk_tolerance": "HIGH",
+      "daily_routine": "08:42 Clinic → 13:15 Clinic → 17:45 Clinic → 22:30 Home",
+      "report_threshold": "ROAD_005 blocked or ambulance/patient cutoff at annex",
+      "thinking_profile": "Willing to wade slightly deeper rain than civilians to keep clinic open, but strictly flags lane encroachment (ROAD_005 = 3.0m) and shift-hour policy gaps that leave patients stranded.",
+      "home_node": "N_WEST_N", "dest_morning": "N_EAST_N", "dest_midday": "N_EAST_N", "dest_evening": "N_EAST_N", "dest_night": "N_WEST_N", "walk_speed_mps": 1.42, "mobility": "standard", "color": "#eae5da", "coat": "#2b3a4a", "height": 1.76
+    },
+    {
+      "id": "R-009", "name": "Kamala Devi", "age": 76, "role": "Solo Senior", "household": "HH_06",
+      "house_no": "H-401 · Shyamal Enclave", "building_id": "BLDG_006", "job": "Retired School Librarian",
+      "lifestyle": "Independent Vulnerable Senior", "decision_priority": "Zero Fall Risk & Independence", "risk_tolerance": "LOW",
+      "daily_routine": "08:42 Market → 13:15 Chabi Clinic → 17:45 Clinic → 22:30 Hosp. Exit",
+      "report_threshold": "Any flood ≥ 0.10m or forced detour >200m without shelter",
+      "thinking_profile": "Slowest pedestrian (0.72 m/s), lives alone with no daily escort. Chooses CANCEL_TRIP or DELAY_DEPARTURE when storms hit; always files high-severity accessibility alerts when cut off.",
+      "home_node": "N_FAR_E", "dest_morning": "N_MKT", "dest_midday": "N_EAST_N", "dest_evening": "N_EAST_N", "dest_night": "N_HWY_W", "walk_speed_mps": 0.72, "mobility": "wheelchair_or_slow", "color": "#9e2a2b", "coat": "#540b0e", "height": 1.56
+    },
+    {
+      "id": "R-010", "name": "Vikram Mitra", "age": 34, "role": "Ambulance Paramedic", "household": "HH_07",
+      "house_no": "DEPOT-01 · Diamond Harbour Gate", "building_id": "HOSP_GATE", "job": "Emergency Paramedic (AMB-01 Driver)",
+      "lifestyle": "24×7 Golden-Hour Responder", "decision_priority": "Golden-Hour Ambulance Clearance", "risk_tolerance": "MEDIUM",
+      "daily_routine": "08:42 Clinic Run → 13:15 School Standby → 17:45 Eastgate → 22:30 Eastgate",
+      "report_threshold": "Lane width <3.2m (ROAD_005) or vehicle water depth ≥ 0.20m",
+      "thinking_profile": "Evaluates street width and stall depth deterministically before entering any lane. Never risks stalling an ambulance above 0.20m; immediately escalates CRITICAL bottlenecks to municipal command.",
+      "home_node": "N_HWY_W", "dest_morning": "N_EAST_N", "dest_midday": "N_SCHOOL_N", "dest_evening": "N_EAST_S", "dest_night": "N_EAST_S", "walk_speed_mps": 1.60, "mobility": "emergency_vehicle", "color": "#e63946", "coat": "#1d3557", "height": 1.78
+    },
+    {
+      "id": "R-011", "name": "Tapan Paul", "age": 52, "role": "Grocer", "household": "HH_08",
+      "house_no": "H-105 · Subarna Terrace", "building_id": "BLDG_004", "job": "Vegetable & Provision Merchant (Chowrasta)",
+      "lifestyle": "Early-Market Trader", "decision_priority": "Cart Access & Dry Stock", "risk_tolerance": "HIGH",
+      "daily_routine": "08:42 Market → 13:15 Market → 17:45 Market → 22:30 Home",
+      "report_threshold": "Market square waterlogging ≥ 0.12m damaging stock",
+      "thinking_profile": "Adapts to minor rain using tarps and side alleys, but protests strongly when West/Central drains back up into market access and slows goods handcarts.",
+      "home_node": "N_COMM_S", "dest_morning": "N_MKT", "dest_midday": "N_MKT", "dest_evening": "N_MKT", "dest_night": "N_COMM_S", "walk_speed_mps": 1.25, "mobility": "standard", "color": "#606c38", "coat": "#283618", "height": 1.70
+    },
+    {
+      "id": "R-012", "name": "Ritika Nair", "age": 24, "role": "Nurse", "household": "HH_09",
+      "house_no": "H-210 · Banyan Court B", "building_id": "BLDG_002", "job": "Staff Nurse (Chabi Annex & Vidyasagar)",
+      "lifestyle": "Shift Healthcare Worker", "decision_priority": "Fast Shift Handover", "risk_tolerance": "HIGH",
+      "daily_routine": "08:42 Clinic → 13:15 Clinic → 17:45 Hosp. Exit → 22:30 Home",
+      "report_threshold": "Night-shift transit disruption or flooded clinic lane",
+      "thinking_profile": "Fast walker (1.48 m/s) comfortable detouring via Outer North Ring when flooded, especially after dusk when Chabi Annex transitions out of daytime hours.",
+      "home_node": "N_PLAZA_N", "dest_morning": "N_EAST_N", "dest_midday": "N_EAST_N", "dest_evening": "N_HWY_W", "dest_night": "N_PLAZA_N", "walk_speed_mps": 1.48, "mobility": "standard", "color": "#3a86ff", "coat": "#1b263b", "height": 1.65
+    },
+    {
+      "id": "R-013", "name": "Subrata Roy", "age": 41, "role": "Shop Owner", "household": "HH_02",
+      "house_no": "H-301 · Eastgate Homes", "building_id": "BLDG_005", "job": "Hardware & Electricals Shopkeeper",
+      "lifestyle": "Local Small Business Owner", "decision_priority": "Customer Footfall & Delivery", "risk_tolerance": "MEDIUM",
+      "daily_routine": "08:42 Market → 13:15 Market → 17:45 Home → 22:30 Home",
+      "report_threshold": "Flooding ≥ 0.15m cutting off Eastgate customers",
+      "thinking_profile": "Checks whether drainage keeps Central Blvd passable for suppliers; cares about plaza trade-offs and resists heavy construction blocking shop fronts for 6–12 months.",
+      "home_node": "N_EAST_S", "dest_morning": "N_MKT", "dest_midday": "N_MKT", "dest_evening": "N_EAST_S", "dest_night": "N_EAST_S", "walk_speed_mps": 1.32, "mobility": "standard", "color": "#bc6c25", "coat": "#3e2723", "height": 1.72
+    },
+    {
+      "id": "R-014", "name": "Nisha Pal", "age": 19, "role": "College Student", "household": "HH_10",
+      "house_no": "H-112 · Banyan Court A", "building_id": "BLDG_001", "job": "B.Sc. Computer Science Student",
+      "lifestyle": "Metro & Evening Hangout Commuter", "decision_priority": "Fast Transit + Social Access", "risk_tolerance": "HIGH",
+      "daily_routine": "08:42 Metro/Hwy → 13:15 Comm. Hall → 17:45 Plaza/Cafe → 22:30 Home",
+      "report_threshold": "Transit feeder flood or broken evening return path",
+      "thinking_profile": "Quickly switches routes using live observations and prefers delaying evening plans or taking the North Ring if friends report ankle-deep water at JUNCTION_002.",
+      "home_node": "N_WEST_N", "dest_morning": "N_HWY_W", "dest_midday": "N_COMM_S", "dest_evening": "N_PLAZA_S", "dest_night": "N_WEST_N", "walk_speed_mps": 1.48, "mobility": "standard", "color": "#8338ec", "coat": "#2f2a44", "height": 1.62
+    },
+    {
+      "id": "R-015", "name": "Dipak Kundu", "age": 61, "role": "Evening Walker", "household": "HH_11",
+      "house_no": "H-212 · Banyan Court B", "building_id": "BLDG_002", "job": "Retired Postal Supervisor",
+      "lifestyle": "Active Senior / Plaza Guardian", "decision_priority": "Preserving Green Plaza Space", "risk_tolerance": "LOW",
+      "daily_routine": "08:42 Plaza → 13:15 Market → 17:45 Plaza → 22:30 Clinic",
+      "report_threshold": "Flooding in plaza walk or loss of community open space",
+      "thinking_profile": "Values PLAZA_001 as daily social & walking space. Pushes back against converting large portions of the plaza unless an underground vault or stepped bioswale preserves walking loops.",
+      "home_node": "N_PLAZA_N", "dest_morning": "N_PLAZA_S", "dest_midday": "N_MKT", "dest_evening": "N_PLAZA_S", "dest_night": "N_EAST_N", "walk_speed_mps": 1.05, "mobility": "standard_senior", "color": "#457b9d", "coat": "#333533", "height": 1.69
+    },
+    {
+      "id": "R-016", "name": "Sana Khatun", "age": 27, "role": "Community Volunteer", "household": "HH_12",
+      "house_no": "H-403 · Shyamal Enclave", "building_id": "BLDG_006", "job": "Ward 130 Civic Youth Volunteer",
+      "lifestyle": "Neighborhood Coordinator", "decision_priority": "Equity Across Vulnerable Residents", "risk_tolerance": "HIGH",
+      "daily_routine": "08:42 Comm. Hall → 13:15 School → 17:45 Comm. Hall → 22:30 Home",
+      "report_threshold": "Any senior, child or clinic route failure anywhere in parcel",
+      "thinking_profile": "Actively monitors whether seniors like Kamala Devi and children like Maya Sen are cut off; aggregates neighbor complaints and pushes balanced civic work orders to Ward 130 Command.",
+      "home_node": "N_FAR_E", "dest_morning": "N_COMM_S", "dest_midday": "N_SCHOOL_N", "dest_evening": "N_COMM_S", "dest_night": "N_FAR_E", "walk_speed_mps": 1.38, "mobility": "standard", "color": "#2d6a4f", "coat": "#1b4332", "height": 1.61
+    }
   ],
 
   "design_presets": {
     "design_a": {
       "id": "design_a",
       "label": "Design A — Initial Proposal (Flawed)",
-      "description": "Original architect layout: undersized saucer drain DRAIN_004, encroached 3.0m East Clinic Lane (ROAD_005), daytime-only Chabi Annex.",
+      "description": "Original architect layout: undersized saucer drain DRAIN_004, encroached 3.0m East Clinic Lane (ROAD_005), daytime-only Chabi Annex (10:30–17:30).",
       "drain_overrides": {},
       "road_overrides": {},
+      "clinic_hours": "daytime",
       "clinic_24x7": false,
+      "boardwalk_enabled": false,
       "retention_park": false,
-      "elevated_corridor": false
+      "elevated_corridor": false,
+      "capex_tier": "BASELINE",
+      "recurring_opex": "LOW",
+      "plaza_loss_pct": 0,
+      "land_acquisition_m2": 0,
+      "disruption": "None (as drawn)",
+      "residual_risk_note": "Severe saucer flooding at JUNCTION_002, ambulance blocked on ROAD_005, clinic locked outside 10:30–17:30."
     },
-    "design_b": {
-      "id": "design_b",
-      "label": "Design B — Mitigated Masterplan",
-      "description": "Adds stepped stormwater Retention Sponge Park at DRAIN_004 (52 m³/min outfall + micro-grading), clears 5.2m protected ambulance corridor on ROAD_005, and shifts CLINIC_001 to 24×7 operation.",
+    "opt_b1_tactical": {
+      "id": "opt_b1_tactical",
+      "label": "B1 — Low-CapEx Tactical Relief",
+      "description": "Desilts DRAIN_004 outfall (9.8 → 12.2 m³/min), enforces no-parking bollards on ROAD_005 (3.0 → 3.6 m), and extends clinic hours to 08:00–20:00.",
       "drain_overrides": {
-        "DRAIN_004": { "elevation_m": 0.04, "storage_area_m2": 1450, "outflow_m3_per_min": 22.0, "infiltration_mm_hr": 18.0 },
-        "DRAIN_002": { "elevation_m": 0.04, "storage_area_m2": 1050, "outflow_m3_per_min": 16.5, "infiltration_mm_hr": 14.0 }
+        "DRAIN_004": { "outflow_m3_per_min": 12.2, "infiltration_mm_hr": 6.0 },
+        "DRAIN_002": { "outflow_m3_per_min": 9.8 }
       },
       "road_overrides": {
-        "ROAD_005": { "width_m": 5.2, "amb_allowed": true, "kind": "emergency_corridor" }
+        "ROAD_005": { "width_m": 3.6, "amb_allowed": true, "kind": "collector" }
       },
+      "clinic_hours": "extended_20",
+      "clinic_24x7": false,
+      "boardwalk_enabled": false,
+      "retention_park": false,
+      "elevated_corridor": false,
+      "capex_tier": "LOW",
+      "recurring_opex": "LOW",
+      "plaza_loss_pct": 0,
+      "land_acquisition_m2": 0,
+      "disruption": "2–4 weeks",
+      "residual_risk_note": "Fails slow/elderly pedestrians at 88 mm/hr and ambulances at 128 mm/hr; night clinic closure remains after 20:00."
+    },
+    "opt_b2_balanced": {
+      "id": "opt_b2_balanced",
+      "label": "B2 — Balanced Sponge Park + Boardwalk + 24×7",
+      "description": "Converts 25% of PLAZA_001 into a stepped retention bioswale at DRAIN_004 (1,250 m² storage, 13.0 m³/min outfall), adds a raised pedestrian boardwalk over JUNCTION_002, clears ROAD_005 to 4.8 m, and staffs CLINIC_001 24×7.",
+      "drain_overrides": {
+        "DRAIN_004": { "storage_area_m2": 1250, "outflow_m3_per_min": 13.0, "infiltration_mm_hr": 10.0 },
+        "DRAIN_002": { "storage_area_m2": 900, "outflow_m3_per_min": 11.2, "infiltration_mm_hr": 8.0 }
+      },
+      "road_overrides": {
+        "ROAD_005": { "width_m": 4.8, "amb_allowed": true, "kind": "emergency_corridor" }
+      },
+      "clinic_hours": "24x7",
       "clinic_24x7": true,
+      "boardwalk_enabled": true,
       "retention_park": true,
-      "elevated_corridor": true
+      "elevated_corridor": true,
+      "capex_tier": "MEDIUM",
+      "recurring_opex": "MEDIUM (24x7 night staffing)",
+      "plaza_loss_pct": 25,
+      "land_acquisition_m2": 0,
+      "disruption": "2–3 months",
+      "residual_risk_note": "Minor damped ponding at 88 mm/hr; at 128 mm/hr requires active sump pumping while boardwalk & ambulance corridor remain passable."
+    },
+    "opt_b3_heavy_grey": {
+      "id": "opt_b3_heavy_grey",
+      "label": "B3 — Heavy Concrete Culvert + Full Widening",
+      "description": "Builds deep box culvert + pump station at DRAIN_004 (18.5 m³/min), widens ROAD_005 to 6.5 m via setback acquisition, and shifts CLINIC_001 to 24×7.",
+      "drain_overrides": {
+        "DRAIN_004": { "storage_area_m2": 1000, "outflow_m3_per_min": 18.5, "infiltration_mm_hr": 8.0 },
+        "DRAIN_002": { "storage_area_m2": 820, "outflow_m3_per_min": 14.5 }
+      },
+      "road_overrides": {
+        "ROAD_005": { "width_m": 6.5, "amb_allowed": true, "kind": "arterial" }
+      },
+      "clinic_hours": "24x7",
+      "clinic_24x7": true,
+      "boardwalk_enabled": false,
+      "retention_park": false,
+      "elevated_corridor": true,
+      "capex_tier": "HIGH",
+      "recurring_opex": "HIGH (pump maintenance + 24x7)",
+      "plaza_loss_pct": 0,
+      "land_acquisition_m2": 140,
+      "disruption": "6–12 months",
+      "residual_risk_note": "Lowest storm depth, but carries induced private-car spillover risk on widened ROAD_005 and front-setback acquisition."
     }
   }
 }

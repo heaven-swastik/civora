@@ -65,6 +65,42 @@ def migrate_existing_db() -> None:
                 created_at TEXT NOT NULL
             )"""
         )
+        conn.execute(
+            """CREATE TABLE IF NOT EXISTS resident_life_log (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                sim_day INTEGER NOT NULL,
+                time_label TEXT NOT NULL,
+                weather TEXT NOT NULL,
+                design_id TEXT NOT NULL,
+                resident_id TEXT NOT NULL,
+                resident_name TEXT NOT NULL,
+                resident_role TEXT NOT NULL,
+                activity TEXT NOT NULL,
+                usual_route TEXT NOT NULL,
+                chosen_action TEXT NOT NULL,
+                chosen_route TEXT NOT NULL,
+                water_depth_m REAL NOT NULL DEFAULT 0.0,
+                delay_min REAL NOT NULL DEFAULT 0.0,
+                mood TEXT NOT NULL DEFAULT 'calm',
+                reason TEXT NOT NULL,
+                reported_to_parent INTEGER NOT NULL DEFAULT 0,
+                complaint_headline TEXT NOT NULL DEFAULT '',
+                llm_provider TEXT NOT NULL DEFAULT 'deterministic',
+                created_at TEXT NOT NULL
+            )"""
+        )
+        conn.execute(
+            """CREATE TABLE IF NOT EXISTS report_snapshots (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                slot TEXT NOT NULL,
+                label TEXT NOT NULL,
+                design_id TEXT NOT NULL,
+                weather TEXT NOT NULL,
+                metrics_json TEXT NOT NULL DEFAULT '{}',
+                image_data_url TEXT NOT NULL,
+                created_at TEXT NOT NULL
+            )"""
+        )
         # Seed real verified urban-planning engineering guidelines ONCE (never fabricated sim results!)
         cnt = conn.execute("SELECT COUNT(*) FROM planner_lessons WHERE source = 'DESIGN_GUIDELINE'").fetchone()[0]
         if cnt == 0:
@@ -667,6 +703,103 @@ def list_planner_lessons(domain: str | None = None, limit: int = 30) -> list[dic
             d["measured_delta"] = json.loads(d.pop("measured_delta_json") or "{}")
             out.append(d)
         return out
+    finally:
+        conn.close()
+
+
+def add_life_log(entry: dict[str, Any]) -> int:
+    conn = get_conn()
+    try:
+        cur = conn.execute(
+            """INSERT INTO resident_life_log(
+                sim_day, time_label, weather, design_id, resident_id, resident_name,
+                resident_role, activity, usual_route, chosen_action, chosen_route,
+                water_depth_m, delay_min, mood, reason, reported_to_parent,
+                complaint_headline, llm_provider, created_at
+            ) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
+            (
+                int(entry["sim_day"]), entry["time_label"], entry["weather"], entry["design_id"],
+                entry["resident_id"], entry["resident_name"], entry["resident_role"],
+                entry["activity"], entry["usual_route"], entry["chosen_action"],
+                entry["chosen_route"], float(entry.get("water_depth_m", 0.0)),
+                float(entry.get("delay_min", 0.0)), entry.get("mood", "calm"),
+                entry["reason"], 1 if entry.get("reported_to_parent") else 0,
+                entry.get("complaint_headline", ""), entry.get("llm_provider", "deterministic"),
+                utc_now(),
+            ),
+        )
+        conn.commit()
+        return int(cur.lastrowid)
+    finally:
+        conn.close()
+
+
+def list_life_logs(resident_id: str | None = None, limit: int = 80) -> list[dict[str, Any]]:
+    conn = get_conn()
+    try:
+        if resident_id:
+            rows = conn.execute(
+                "SELECT * FROM resident_life_log WHERE resident_id = ? ORDER BY id DESC LIMIT ?",
+                (resident_id, min(limit, 300)),
+            ).fetchall()
+        else:
+            rows = conn.execute(
+                "SELECT * FROM resident_life_log ORDER BY id DESC LIMIT ?",
+                (min(limit, 300),),
+            ).fetchall()
+        out = []
+        for r in rows:
+            d = dict(r)
+            d["reported_to_parent"] = bool(d["reported_to_parent"])
+            out.append(d)
+        return out
+    finally:
+        conn.close()
+
+
+def clear_life_logs() -> None:
+    conn = get_conn()
+    try:
+        conn.execute("DELETE FROM resident_life_log")
+        conn.commit()
+    finally:
+        conn.close()
+
+
+def save_report_snapshot(slot: str, label: str, design_id: str, weather: str, metrics: dict[str, Any], image_data_url: str) -> int:
+    conn = get_conn()
+    try:
+        conn.execute("DELETE FROM report_snapshots WHERE slot = ?", (slot,))
+        cur = conn.execute(
+            """INSERT INTO report_snapshots(slot, label, design_id, weather, metrics_json, image_data_url, created_at)
+               VALUES (?,?,?,?,?,?,?)""",
+            (slot, label, design_id, weather, json.dumps(metrics), image_data_url, utc_now()),
+        )
+        conn.commit()
+        return int(cur.lastrowid)
+    finally:
+        conn.close()
+
+
+def list_report_snapshots() -> list[dict[str, Any]]:
+    conn = get_conn()
+    try:
+        rows = conn.execute("SELECT * FROM report_snapshots ORDER BY slot ASC").fetchall()
+        out = []
+        for r in rows:
+            d = dict(r)
+            d["metrics"] = json.loads(d.pop("metrics_json") or "{}")
+            out.append(d)
+        return out
+    finally:
+        conn.close()
+
+
+def clear_report_snapshots() -> None:
+    conn = get_conn()
+    try:
+        conn.execute("DELETE FROM report_snapshots")
+        conn.commit()
     finally:
         conn.close()
 

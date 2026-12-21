@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import sqlite3
+import threading
 from pathlib import Path
 from typing import Any
 from langgraph.checkpoint.sqlite import SqliteSaver
@@ -25,6 +26,7 @@ class PlanningWorkflow:
     def __init__(self, checkpoint_path: str | None = None):
         cp = Path(checkpoint_path or settings.checkpoint_db)
         cp.parent.mkdir(parents=True, exist_ok=True)
+        self._lock = threading.Lock()
         self._conn = sqlite3.connect(str(cp), check_same_thread=False)
         self.checkpointer = SqliteSaver(self._conn)
 
@@ -48,17 +50,21 @@ class PlanningWorkflow:
 
     def start_investigation(self, thread_id: str, initial_state: AgentGraphState) -> dict[str, Any]:
         config = {"configurable": {"thread_id": thread_id}}
-        self.graph.invoke(initial_state, config=config)
-        return dict(self.graph.get_state(config).values)
+        with self._lock:
+            self.graph.invoke(initial_state, config=config)
+            return dict(self.graph.get_state(config).values)
 
     def resume_with_approval(self, thread_id: str, decision_payload: dict[str, Any]) -> dict[str, Any]:
         config = {"configurable": {"thread_id": thread_id}}
-        self.graph.invoke(Command(resume=decision_payload), config=config)
-        return dict(self.graph.get_state(config).values)
+        with self._lock:
+            self.graph.invoke(Command(resume=decision_payload), config=config)
+            return dict(self.graph.get_state(config).values)
 
     def is_paused(self, thread_id: str) -> bool:
         config = {"configurable": {"thread_id": thread_id}}
-        return bool(self.graph.get_state(config).next)
+        with self._lock:
+            return bool(self.graph.get_state(config).next)
 
     def close(self) -> None:
-        self._conn.close()
+        with self._lock:
+            self._conn.close()
