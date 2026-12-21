@@ -1,0 +1,130 @@
+{
+  "masterplan_id": "behala_parcel_01",
+  "title": "Proposed Development 01 — Behala, Kolkata",
+  "subtitle": "Ward 130 Sub-Corridor · 180 × 140 m Masterplan Parcel (Anchored to Real OSM Context)",
+  "geo_anchor": { "lon": 88.3136, "lat": 22.4872, "city": "Kolkata, India" },
+  "site_bounds": { "min_x": -90, "max_x": 90, "min_z": -70, "max_z": 70 },
+  "provenance_note": "Parcel layout, drainage cells, and 16 named residents are explicit SCENARIO_PARAM / SYNTHETIC_ASSUMPTION inputs for pre-construction stress testing; anchored to real Behala OSM corridor context.",
+
+  "buildings": [
+    { "id": "BLDG_001", "name": "Banyan Court A", "kind": "residential", "x": -52, "z": -38, "w": 22, "d": 14, "floors": 5, "floor_h": 3.2, "color": "#d8cfc2", "accent": "#8c4a32", "occupancy": 84, "style": "balcony_brick" },
+    { "id": "BLDG_002", "name": "Banyan Court B", "kind": "residential", "x": -22, "z": -38, "w": 20, "d": 14, "floors": 4, "floor_h": 3.2, "color": "#cfc5b4", "accent": "#6b5b4f", "occupancy": 68, "style": "plaster_modern" },
+    { "id": "BLDG_003", "name": "Parnashree Heights", "kind": "residential", "x": -56, "z": 36, "w": 24, "d": 15, "floors": 6, "floor_h": 3.2, "color": "#d4c3b2", "accent": "#9e4d3a", "occupancy": 112, "style": "balcony_brick" },
+    { "id": "BLDG_004", "name": "Subarna Terrace", "kind": "residential", "x": -20, "z": 38, "w": 18, "d": 13, "floors": 4, "floor_h": 3.2, "color": "#dfd8cc", "accent": "#4a5d54", "occupancy": 60, "style": "plaster_modern" },
+    { "id": "BLDG_005", "name": "Eastgate Homes", "kind": "residential", "x": 54, "z": 34, "w": 22, "d": 14, "floors": 5, "floor_h": 3.2, "color": "#d7ccc0", "accent": "#8c4a32", "occupancy": 92, "style": "balcony_brick" },
+    { "id": "BLDG_006", "name": "Shyamal Enclave", "kind": "residential", "x": 62, "z": 6, "w": 16, "d": 14, "floors": 3, "floor_h": 3.2, "color": "#e0d7ca", "accent": "#6c757d", "occupancy": 44, "style": "plaster_modern" },
+    { "id": "SCHOOL_001", "name": "Behala Model Primary School", "kind": "school", "x": 16, "z": -38, "w": 26, "d": 15, "floors": 3, "floor_h": 3.6, "color": "#e8dac4", "accent": "#b85c38", "occupancy": 240, "open_hour": 7.5, "close_hour": 16.0, "style": "civic_school" },
+    { "id": "CLINIC_001", "name": "Chabi Primary Health Annex", "kind": "clinic", "x": 54, "z": -34, "w": 20, "d": 14, "floors": 2, "floor_h": 3.8, "color": "#e6ecea", "accent": "#2d6a4f", "occupancy": 45, "open_hour": 10.5, "close_hour": 17.5, "is_24x7": false, "style": "clinic_modern" },
+    { "id": "MARKET_001", "name": "Chowrasta Daily Market", "kind": "market", "x": -56, "z": -2, "w": 20, "d": 18, "floors": 2, "floor_h": 3.8, "color": "#ded3c2", "accent": "#7a5c3e", "occupancy": 120, "open_hour": 7.0, "close_hour": 21.0, "style": "market_awning" },
+    { "id": "COMM_001", "name": "Ward Community Hall", "kind": "community", "x": 18, "z": 38, "w": 20, "d": 13, "floors": 2, "floor_h": 3.8, "color": "#dcd6cc", "accent": "#46586b", "occupancy": 90, "open_hour": 8.0, "close_hour": 21.0, "style": "plaster_modern" },
+    { "id": "HOSP_GATE", "name": "Diamond Harbour Rd Hospital Exit", "kind": "hospital_gate", "x": -82, "z": 8, "w": 8, "d": 12, "floors": 1, "floor_h": 3.5, "color": "#cbd5d0", "accent": "#1f7a6d", "occupancy": 0, "is_24x7": true, "style": "gate_pavilion" }
+  ],
+
+  "plaza": { "id": "PLAZA_001", "name": "Central Neighbourhood Plaza & Pond", "x": -18, "z": 2, "w": 26, "d": 22 },
+
+  "nodes": [
+    { "id": "N_HWY_W", "x": -78, "z": 8, "label": "Hospital Arterial Exit (24x7)" },
+    { "id": "N_MKT", "x": -42, "z": 8, "label": "Market Square Junction" },
+    { "id": "N_WEST_N", "x": -42, "z": -22, "label": "Banyan Court Crossing" },
+    { "id": "N_WEST_S", "x": -42, "z": 24, "label": "Parnashree Turn" },
+    { "id": "N_PLAZA_N", "x": -12, "z": -22, "label": "North Avenue" },
+    { "id": "N_PLAZA_S", "x": -12, "z": 24, "label": "South Terrace Walk" },
+    { "id": "JUNCTION_002", "x": 14, "z": 8, "label": "School Crossing (Low Saucer Pocket)", "drain_cell_id": "DRAIN_004" },
+    { "id": "N_SCHOOL_N", "x": 14, "z": -22, "label": "Behala Model School Gate" },
+    { "id": "N_COMM_S", "x": 14, "z": 24, "label": "Community Hall Plaza" },
+    { "id": "N_EAST_N", "x": 44, "z": -22, "label": "Chabi Clinic Approach" },
+    { "id": "N_EAST_M", "x": 44, "z": 8, "label": "East Spine Junction", "drain_cell_id": "DRAIN_002" },
+    { "id": "N_EAST_S", "x": 44, "z": 24, "label": "Eastgate Corner" },
+    { "id": "N_FAR_E", "x": 70, "z": 8, "label": "Shyamal Enclave Gate" }
+  ],
+
+  "roads": [
+    { "id": "ROAD_001", "from": "N_HWY_W", "to": "N_MKT", "name": "Diamond Harbour Connector", "width_m": 9.0, "kind": "arterial", "ped_allowed": true, "amb_allowed": true },
+    { "id": "ROAD_002", "from": "N_MKT", "to": "JUNCTION_002", "name": "Central Boulevard West", "width_m": 8.0, "kind": "arterial", "ped_allowed": true, "amb_allowed": true, "drain_cell_id": "DRAIN_004" },
+    { "id": "ROAD_003", "from": "JUNCTION_002", "to": "N_EAST_M", "name": "Central Boulevard East", "width_m": 8.0, "kind": "arterial", "ped_allowed": true, "amb_allowed": true, "drain_cell_id": "DRAIN_004" },
+    { "id": "ROAD_004", "from": "N_EAST_M", "to": "N_FAR_E", "name": "Shyamal Link", "width_m": 6.5, "kind": "collector", "ped_allowed": true, "amb_allowed": true },
+    { "id": "ROAD_005", "from": "N_EAST_M", "to": "N_EAST_N", "name": "East Clinic Lane (Narrow Flaw!)", "width_m": 3.0, "kind": "narrow_lane", "ped_allowed": true, "amb_allowed": false, "drain_cell_id": "DRAIN_002", "flaw_note": "Encroached 3.0m lane — below 3.2m ambulance clearance" },
+    { "id": "ROAD_006", "from": "N_WEST_N", "to": "N_PLAZA_N", "name": "North Residential Street", "width_m": 7.0, "kind": "collector", "ped_allowed": true, "amb_allowed": true },
+    { "id": "ROAD_007", "from": "N_PLAZA_N", "to": "N_SCHOOL_N", "name": "School Approach Road", "width_m": 7.5, "kind": "collector", "ped_allowed": true, "amb_allowed": true },
+    { "id": "ROAD_008", "from": "N_SCHOOL_N", "to": "N_EAST_N", "name": "Annex North Connector", "width_m": 6.0, "kind": "collector", "ped_allowed": true, "amb_allowed": true },
+    { "id": "ROAD_009", "from": "N_WEST_S", "to": "N_PLAZA_S", "name": "South Residential Street", "width_m": 6.5, "kind": "collector", "ped_allowed": true, "amb_allowed": true },
+    { "id": "ROAD_010", "from": "N_PLAZA_S", "to": "N_COMM_S", "name": "Hall Walk Street", "width_m": 6.5, "kind": "collector", "ped_allowed": true, "amb_allowed": true },
+    { "id": "ROAD_011", "from": "N_COMM_S", "to": "N_EAST_S", "name": "Eastgate South Road", "width_m": 6.5, "kind": "collector", "ped_allowed": true, "amb_allowed": true },
+    { "id": "ROAD_012", "from": "N_WEST_N", "to": "N_MKT", "name": "West Spine North", "width_m": 7.0, "kind": "collector", "ped_allowed": true, "amb_allowed": true },
+    { "id": "ROAD_013", "from": "N_MKT", "to": "N_WEST_S", "name": "West Spine South", "width_m": 7.0, "kind": "collector", "ped_allowed": true, "amb_allowed": true },
+    { "id": "ROAD_014", "from": "N_SCHOOL_N", "to": "JUNCTION_002", "name": "School Crossing Link", "width_m": 5.5, "kind": "local", "ped_allowed": true, "amb_allowed": true, "drain_cell_id": "DRAIN_004" },
+    { "id": "ROAD_015", "from": "JUNCTION_002", "to": "N_COMM_S", "name": "South Crossing Link", "width_m": 5.5, "kind": "local", "ped_allowed": true, "amb_allowed": true, "drain_cell_id": "DRAIN_004" },
+    { "id": "ROAD_016", "from": "N_EAST_M", "to": "N_EAST_S", "name": "East Spine South", "width_m": 5.5, "kind": "local", "ped_allowed": true, "amb_allowed": true, "drain_cell_id": "DRAIN_002" },
+    { "id": "FOOT_001", "from": "N_PLAZA_N", "to": "N_PLAZA_S", "name": "Plaza Pedestrian Promenade", "width_m": 4.2, "kind": "footpath", "ped_allowed": true, "amb_allowed": false }
+  ],
+
+  "drain_cells": [
+    {
+      "id": "DRAIN_001", "name": "West Market Drain", "x": -42, "z": 8, "area_m2": 5800, "runoff_coeff": 0.80,
+      "elevation_m": 0.12, "storage_area_m2": 900, "outflow_m3_per_min": 11.5, "infiltration_mm_hr": 10.0,
+      "ped_threshold_m": 0.10, "veh_threshold_m": 0.22, "radius_m": 11
+    },
+    {
+      "id": "DRAIN_002", "name": "East Clinic Lane Drain", "x": 44, "z": 4, "area_m2": 8200, "runoff_coeff": 0.85,
+      "elevation_m": -0.08, "storage_area_m2": 680, "outflow_m3_per_min": 8.0, "infiltration_mm_hr": 6.0,
+      "ped_threshold_m": 0.10, "veh_threshold_m": 0.20, "radius_m": 12
+    },
+    {
+      "id": "DRAIN_003", "name": "North School Courtyard Drain", "x": 14, "z": -22, "area_m2": 4800, "runoff_coeff": 0.72,
+      "elevation_m": 0.18, "storage_area_m2": 880, "outflow_m3_per_min": 11.0, "infiltration_mm_hr": 12.0,
+      "ped_threshold_m": 0.10, "veh_threshold_m": 0.22, "radius_m": 9
+    },
+    {
+      "id": "DRAIN_004", "name": "School Crossing Saucer Drain (CRITICAL FLAW)", "x": 14, "z": 8, "area_m2": 12200, "runoff_coeff": 0.88,
+      "elevation_m": -0.22, "storage_area_m2": 820, "outflow_m3_per_min": 9.8, "infiltration_mm_hr": 4.0,
+      "ped_threshold_m": 0.10, "veh_threshold_m": 0.20, "radius_m": 16
+    }
+  ],
+
+  "residents": [
+    { "id": "R-001", "name": "Maya Sen", "age": 9, "role": "School Student", "household": "HH_01", "home_node": "N_COMM_S", "dest_morning": "N_SCHOOL_N", "dest_midday": "N_SCHOOL_N", "dest_evening": "N_COMM_S", "dest_night": "N_COMM_S", "walk_speed_mps": 1.15, "mobility": "child_assisted", "color": "#e07a5f", "coat": "#3d405b", "height": 1.38 },
+    { "id": "R-002", "name": "Priya Sen", "age": 37, "role": "Working Parent", "household": "HH_01", "home_node": "N_COMM_S", "dest_morning": "N_SCHOOL_N", "dest_midday": "N_MKT", "dest_evening": "N_SCHOOL_N", "dest_night": "N_COMM_S", "walk_speed_mps": 1.40, "mobility": "standard", "color": "#2a9d8f", "coat": "#264653", "height": 1.66 },
+    { "id": "R-003", "name": "Bimal Roy", "age": 72, "role": "Retired BP Patient", "household": "HH_02", "home_node": "N_EAST_S", "dest_morning": "N_PLAZA_S", "dest_midday": "N_EAST_N", "dest_evening": "N_EAST_N", "dest_night": "N_HWY_W", "walk_speed_mps": 0.80, "mobility": "slow_cane", "color": "#c0392b", "coat": "#4a4e69", "height": 1.68 },
+    { "id": "R-004", "name": "Rohan Das", "age": 32, "role": "Delivery Commuter", "household": "HH_03", "home_node": "N_WEST_S", "dest_morning": "N_MKT", "dest_midday": "N_EAST_M", "dest_evening": "N_WEST_S", "dest_night": "N_HWY_W", "walk_speed_mps": 1.55, "mobility": "standard", "color": "#457b9d", "coat": "#1d3557", "height": 1.75 },
+    { "id": "R-005", "name": "Ananya Das", "age": 29, "role": "Expecting Mother", "household": "HH_03", "home_node": "N_WEST_S", "dest_morning": "N_EAST_N", "dest_midday": "N_WEST_S", "dest_evening": "N_PLAZA_S", "dest_night": "N_HWY_W", "walk_speed_mps": 0.95, "mobility": "maternal_priority", "color": "#d89b52", "coat": "#6d597a", "height": 1.63 },
+    { "id": "R-006", "name": "Aarav Ghosh", "age": 8, "role": "School Student", "household": "HH_04", "home_node": "N_EAST_S", "dest_morning": "N_SCHOOL_N", "dest_midday": "N_SCHOOL_N", "dest_evening": "N_EAST_S", "dest_night": "N_EAST_S", "walk_speed_mps": 1.12, "mobility": "child_assisted", "color": "#f4a261", "coat": "#2b2d42", "height": 1.35 },
+    { "id": "R-007", "name": "Meera Ghosh", "age": 35, "role": "Teacher", "household": "HH_04", "home_node": "N_EAST_S", "dest_morning": "N_SCHOOL_N", "dest_midday": "N_SCHOOL_N", "dest_evening": "N_MKT", "dest_night": "N_EAST_S", "walk_speed_mps": 1.38, "mobility": "standard", "color": "#52796f", "coat": "#354f52", "height": 1.64 },
+    { "id": "R-008", "name": "Dr. Amit Bose", "age": 45, "role": "Annex Physician", "household": "HH_05", "home_node": "N_WEST_N", "dest_morning": "N_EAST_N", "dest_midday": "N_EAST_N", "dest_evening": "N_EAST_N", "dest_night": "N_WEST_N", "walk_speed_mps": 1.42, "mobility": "standard", "color": "#eae5da", "coat": "#2b3a4a", "height": 1.76 },
+    { "id": "R-009", "name": "Kamala Devi", "age": 76, "role": "Solo Senior", "household": "HH_06", "home_node": "N_FAR_E", "dest_morning": "N_MKT", "dest_midday": "N_EAST_N", "dest_evening": "N_EAST_N", "dest_night": "N_HWY_W", "walk_speed_mps": 0.72, "mobility": "wheelchair_or_slow", "color": "#9e2a2b", "coat": "#540b0e", "height": 1.56 },
+    { "id": "R-010", "name": "Vikram Mitra", "age": 34, "role": "Ambulance Paramedic", "household": "HH_07", "home_node": "N_HWY_W", "dest_morning": "N_EAST_N", "dest_midday": "N_SCHOOL_N", "dest_evening": "N_EAST_S", "dest_night": "N_EAST_S", "walk_speed_mps": 1.60, "mobility": "emergency_vehicle", "color": "#e63946", "coat": "#1d3557", "height": 1.78 },
+    { "id": "R-011", "name": "Tapan Paul", "age": 52, "role": "Grocer", "household": "HH_08", "home_node": "N_COMM_S", "dest_morning": "N_MKT", "dest_midday": "N_MKT", "dest_evening": "N_MKT", "dest_night": "N_COMM_S", "walk_speed_mps": 1.25, "mobility": "standard", "color": "#606c38", "coat": "#283618", "height": 1.70 },
+    { "id": "R-012", "name": "Ritika Nair", "age": 24, "role": "Nurse", "household": "HH_09", "home_node": "N_PLAZA_N", "dest_morning": "N_EAST_N", "dest_midday": "N_EAST_N", "dest_evening": "N_HWY_W", "dest_night": "N_PLAZA_N", "walk_speed_mps": 1.48, "mobility": "standard", "color": "#3a86ff", "coat": "#1b263b", "height": 1.65 },
+    { "id": "R-013", "name": "Subrata Roy", "age": 41, "role": "Shop Owner", "household": "HH_02", "home_node": "N_EAST_S", "dest_morning": "N_MKT", "dest_midday": "N_MKT", "dest_evening": "N_EAST_S", "dest_night": "N_EAST_S", "walk_speed_mps": 1.32, "mobility": "standard", "color": "#bc6c25", "coat": "#3e2723", "height": 1.72 },
+    { "id": "R-014", "name": "Nisha Pal", "age": 19, "role": "College Student", "household": "HH_10", "home_node": "N_WEST_N", "dest_morning": "N_HWY_W", "dest_midday": "N_COMM_S", "dest_evening": "N_PLAZA_S", "dest_night": "N_WEST_N", "walk_speed_mps": 1.48, "mobility": "standard", "color": "#8338ec", "coat": "#2f2a44", "height": 1.62 },
+    { "id": "R-015", "name": "Dipak Kundu", "age": 61, "role": "Evening Walker", "household": "HH_11", "home_node": "N_PLAZA_N", "dest_morning": "N_PLAZA_S", "dest_midday": "N_MKT", "dest_evening": "N_PLAZA_S", "dest_night": "N_EAST_N", "walk_speed_mps": 1.05, "mobility": "standard_senior", "color": "#457b9d", "coat": "#333533", "height": 1.69 },
+    { "id": "R-016", "name": "Sana Khatun", "age": 27, "role": "Community Volunteer", "household": "HH_12", "home_node": "N_FAR_E", "dest_morning": "N_COMM_S", "dest_midday": "N_SCHOOL_N", "dest_evening": "N_COMM_S", "dest_night": "N_FAR_E", "walk_speed_mps": 1.38, "mobility": "standard", "color": "#2d6a4f", "coat": "#1b4332", "height": 1.61 }
+  ],
+
+  "design_presets": {
+    "design_a": {
+      "id": "design_a",
+      "label": "Design A — Initial Proposal (Flawed)",
+      "description": "Original architect layout: undersized saucer drain DRAIN_004, encroached 3.0m East Clinic Lane (ROAD_005), daytime-only Chabi Annex.",
+      "drain_overrides": {},
+      "road_overrides": {},
+      "clinic_24x7": false,
+      "retention_park": false,
+      "elevated_corridor": false
+    },
+    "design_b": {
+      "id": "design_b",
+      "label": "Design B — Mitigated Masterplan",
+      "description": "Adds stepped stormwater Retention Sponge Park at DRAIN_004 (52 m³/min outfall + micro-grading), clears 5.2m protected ambulance corridor on ROAD_005, and shifts CLINIC_001 to 24×7 operation.",
+      "drain_overrides": {
+        "DRAIN_004": { "elevation_m": 0.04, "storage_area_m2": 1450, "outflow_m3_per_min": 22.0, "infiltration_mm_hr": 18.0 },
+        "DRAIN_002": { "elevation_m": 0.04, "storage_area_m2": 1050, "outflow_m3_per_min": 16.5, "infiltration_mm_hr": 14.0 }
+      },
+      "road_overrides": {
+        "ROAD_005": { "width_m": 5.2, "amb_allowed": true, "kind": "emergency_corridor" }
+      },
+      "clinic_24x7": true,
+      "retention_park": true,
+      "elevated_corridor": true
+    }
+  }
+}

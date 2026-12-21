@@ -1,0 +1,145 @@
+{
+  "roles": [
+    {
+      "role_id": "daily_wage_commuter",
+      "label": "Daily-Wage Commuter",
+      "color_hex": "#0284C7",
+      "walk_speed_mps": 1.25,
+      "max_walk_dist_m": 1500,
+      "max_acceptable_health_min": 20,
+      "daily_budget_inr": 40,
+      "priority_tier": "standard",
+      "activity_weights": { "workplace": 0.90, "market": 0.50, "clinic": 0.14, "park": 0.15 }
+    },
+    {
+      "role_id": "elderly_chronic",
+      "label": "Elderly Chronic-Care",
+      "color_hex": "#DC2626",
+      "walk_speed_mps": 0.78,
+      "max_walk_dist_m": 650,
+      "max_acceptable_health_min": 15,
+      "daily_budget_inr": 35,
+      "priority_tier": "vulnerable",
+      "activity_weights": { "clinic": 0.55, "park": 0.45, "market": 0.40, "workplace": 0.0 }
+    },
+    {
+      "role_id": "working_parent",
+      "label": "Working Parent (Escort)",
+      "color_hex": "#0F766E",
+      "walk_speed_mps": 1.15,
+      "max_walk_dist_m": 1200,
+      "max_acceptable_health_min": 20,
+      "daily_budget_inr": 80,
+      "priority_tier": "standard",
+      "activity_weights": { "school": 0.90, "workplace": 0.85, "clinic": 0.22, "market": 0.45 }
+    },
+    {
+      "role_id": "child_student",
+      "label": "Child / School Student",
+      "color_hex": "#EC4899",
+      "walk_speed_mps": 0.92,
+      "max_walk_dist_m": 750,
+      "max_acceptable_health_min": 15,
+      "daily_budget_inr": 25,
+      "priority_tier": "vulnerable",
+      "activity_weights": { "school": 0.98, "park": 0.45, "clinic": 0.20, "market": 0.0 }
+    },
+    {
+      "role_id": "student_gig",
+      "label": "Youth / Gig Worker",
+      "color_hex": "#7C3AED",
+      "walk_speed_mps": 1.35,
+      "max_walk_dist_m": 1800,
+      "max_acceptable_health_min": 22,
+      "daily_budget_inr": 45,
+      "priority_tier": "standard",
+      "activity_weights": { "school": 0.65, "workplace": 0.55, "park": 0.50, "clinic": 0.12 }
+    },
+    {
+      "role_id": "maternal_care",
+      "label": "Maternal / Infant Care",
+      "color_hex": "#D97706",
+      "walk_speed_mps": 0.88,
+      "max_walk_dist_m": 700,
+      "max_acceptable_health_min": 15,
+      "daily_budget_inr": 50,
+      "priority_tier": "vulnerable",
+      "activity_weights": { "clinic": 0.60, "market": 0.35, "park": 0.20, "workplace": 0.0 }
+    },
+    {
+      "role_id": "service_shopkeeper",
+      "label": "Service / Shopkeeper",
+      "color_hex": "#15803D",
+      "walk_speed_mps": 1.10,
+      "max_walk_dist_m": 1000,
+      "max_acceptable_health_min": 20,
+      "daily_budget_inr": 55,
+      "priority_tier": "standard",
+      "activity_weights": { "workplace": 0.92, "market": 0.70, "clinic": 0.15, "park": 0.10 }
+    }
+  ],
+  "stress_packs": [
+    {
+      "pack_id": "baseline",
+      "label": "Baseline Day",
+      "description": "Balanced Behala household cohort (500 residents incl. coupled parent-child families & multi-gen homes).",
+      "role_mix": {
+        "daily_wage_commuter": 0.22,
+        "elderly_chronic": 0.14,
+        "working_parent": 0.18,
+        "child_student": 0.16,
+        "student_gig": 0.11,
+        "maternal_care": 0.09,
+        "service_shopkeeper": 0.10
+      },
+      "extra_residents": 0
+    },
+    {
+      "pack_id": "aging_ward",
+      "label": "Aging Ward (+15% Elderly)",
+      "description": "Shifts 15% of commuters into elderly_chronic to stress-test slow walking, escort gaps, and clinic queues.",
+      "role_mix": {
+        "daily_wage_commuter": 0.07,
+        "elderly_chronic": 0.29,
+        "working_parent": 0.18,
+        "child_student": 0.16,
+        "student_gig": 0.11,
+        "maternal_care": 0.09,
+        "service_shopkeeper": 0.10
+      },
+      "extra_residents": 0
+    },
+    {
+      "pack_id": "maternal_priority",
+      "label": "Maternal & Child Priority Audit",
+      "description": "Raises maternal_care + child_student share and tightens vulnerable clinic cap to 15 minutes.",
+      "role_mix": {
+        "daily_wage_commuter": 0.12,
+        "elderly_chronic": 0.12,
+        "working_parent": 0.18,
+        "child_student": 0.20,
+        "student_gig": 0.08,
+        "maternal_care": 0.22,
+        "service_shopkeeper": 0.08
+      },
+      "extra_residents": 0,
+      "health_cap_override_min": 15.0
+    },
+    {
+      "pack_id": "housing_surge",
+      "label": "Housing Surge (+150 Residents)",
+      "description": "Injects +150 residents into Barisha interior pocket (RES_BARISHA_INT) — triggers clinics, schools, ambulance lane & LPCD water stress!",
+      "role_mix": {
+        "daily_wage_commuter": 0.22,
+        "elderly_chronic": 0.14,
+        "working_parent": 0.18,
+        "child_student": 0.16,
+        "student_gig": 0.11,
+        "maternal_care": 0.09,
+        "service_shopkeeper": 0.10
+      },
+      "extra_residents": 150,
+      "target_poi_id": "RES_BARISHA_INT"
+    }
+  ]
+}
