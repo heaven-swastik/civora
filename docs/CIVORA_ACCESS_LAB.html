@@ -4,7 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Civora Access Lab</title>
+<script>if(new URLSearchParams(location.search).get('embed')==='1')document.documentElement.classList.add('embedded');</script>
 <style>
+.embedded header,.embedded .intro,.embedded footer{display:none}.embedded main{padding:14px;max-width:1150px}.embedded nav{margin-top:0}
+.input-toggle{display:none}.embedded .input-toggle{display:block;margin:0 0 12px}.embedded .layout:not(.show-inputs){grid-template-columns:1fr}.embedded .layout:not(.show-inputs) aside{display:none}
 *{box-sizing:border-box}body{margin:0;background:#0b1429;color:#f4f1ec;font:16px/1.5 system-ui,sans-serif}main{max-width:1150px;margin:auto;padding:24px}header{display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:1px solid #384561;padding:14px 0}.brand{font-weight:800;letter-spacing:.26em}.tag,small{color:#b9c7df}.tag{border:1px solid #42516b;border-radius:30px;padding:5px 12px;font-size:12px}h1,h2,h3,p{margin:0 0 10px}h1{font-size:clamp(30px,5vw,54px);letter-spacing:-.05em;line-height:1.1}h2{font-size:26px;letter-spacing:-.035em}p{color:#c3cee0}.intro{padding:25px 0 15px}.eyebrow{font-size:11px;letter-spacing:.17em;text-transform:uppercase;color:#ffd9a0;font-weight:700;margin-bottom:8px}button,input{font:inherit}button{cursor:pointer;color:inherit;border:1px solid #435473;background:#233451;border-radius:12px;padding:9px 14px}button:hover,button:focus-visible{border-color:#ffd9a0;outline:2px solid transparent}button.active,.primary{background:#ffd9a0;color:#172238;border-color:#ffd9a0;font-weight:700}nav{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 20px}nav button{flex:1;white-space:nowrap}.layout{display:grid;grid-template-columns:minmax(0,1fr) 285px;gap:15px}.panel{background:#17253f;border:1px solid #344461;border-radius:20px;padding:20px;min-width:0}.map{background:radial-gradient(ellipse at top,#344b6c,#101d35 72%);border-radius:14px;overflow:hidden}.map svg{width:100%;display:block}.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:#b9c7df;margin:10px 0}.legend i{display:inline-block;width:14px;height:3px;vertical-align:middle;margin-right:5px}.fields{display:grid;grid-template-columns:1fr 1fr;gap:10px}label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:#c3cee0}input{width:100%;padding:8px;background:#0d1930;border:1px solid #42516b;border-radius:8px;color:white}.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0}.metric,.card{background:#101d34;border:1px solid #354561;border-radius:12px;padding:12px}.metric strong{display:block;font-size:clamp(20px,3vw,34px);color:#ffd9a0}.cards{display:grid;gap:9px}.card b{display:block}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:15px}.rows{display:grid;gap:8px}.row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;align-items:center;border-bottom:1px solid #354561;padding:10px 0;font-size:14px}.row strong{color:#ffd9a0}.notice{border-left:3px solid #ffd9a0;padding:9px 12px;background:#24314a;margin:12px 0}.muted{font-size:13px;color:#b9c7df}.bar{height:9px;background:#344461;border-radius:10px;overflow:hidden;margin:6px 0}.bar i{display:block;height:100%;background:#9fe3ff;border-radius:10px}details{margin-top:14px}summary{cursor:pointer;color:#ffd9a0}footer{margin:18px 0;color:#aebbd2;font-size:12px}.full{grid-column:1/-1}@media(max-width:780px){.layout{grid-template-columns:1fr}main{padding:14px}.panel{padding:15px}.metrics{grid-template-columns:1fr 1fr 1fr}}@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
 </style>
 </head>
@@ -13,7 +16,8 @@
 <header><span class="brand">✦ CIVORA</span><span class="tag">Offline research prototype</span></header>
 <section class="intro"><div class="eyebrow">Access lab · illustrative neighborhood</div><h1>Can everyone reach care?</h1><p>Explore how walking time and clinic capacity interact. All people, costs and travel times here are synthetic inputs.</p></section>
 <nav id="steps" aria-label="Workflow steps"></nav>
-<div class="layout">
+<button class="input-toggle" id="toggleInputs" aria-expanded="false">Adjust scenario</button>
+<div class="layout" id="layout">
 <section class="panel" id="stage" aria-live="polite"></section>
 <aside class="panel"><div class="eyebrow">Scenario inputs</div><h2>Change assumptions</h2><p class="muted">Results recalculate immediately.</p>
 <div class="fields">
@@ -155,6 +159,7 @@ document.addEventListener("click",e=>{
 });
 document.querySelectorAll("input").forEach(el=>el.addEventListener("input",()=>{review="";render();}));
 byId("reset").addEventListener("click",()=>{for(const k of Object.keys(defaults))byId(k).value=defaults[k];step=0;zone=1;choice=1;review="";render();});
+byId("toggleInputs").addEventListener("click",()=>{const open=byId("layout").classList.toggle("show-inputs");byId("toggleInputs").setAttribute("aria-expanded",String(open));byId("toggleInputs").textContent=open?"Hide scenario inputs":"Adjust scenario";});
 render();
 </script>
 </body>

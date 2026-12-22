@@ -1,4 +1,5 @@
 import { Component, useEffect, useRef, type ReactNode } from 'react';
+import { Link } from 'react-router-dom';
 import gsap from 'gsap';
 import { clamp } from '../shared/math';
 import { bindPointer } from '../shared/pointer';
@@ -57,6 +58,7 @@ export default function LandingPage() {
       <header className="fixed inset-x-0 top-0 z-30 flex items-center justify-between px-[4vw] py-5">
         <span className="font-brand text-sm font-extrabold tracking-[0.42em]">✦ CIVORA</span>
         <div className="flex items-center gap-3">
+          <Link to="/judge" className="pointer-events-auto rounded-full border border-white/35 px-4 py-2 font-mono text-[10px] tracking-[0.12em]">JUDGE DEMO</Link>
           <button type="button" onClick={sound.toggle} aria-pressed={sound.on} className="rounded-full border border-white/35 px-4 py-2 font-mono text-[10px] tracking-[0.16em]">SOUND {sound.on ? 'ON' : 'OFF'}</button>
           <CtaButton compact />
         </div>

@@ -1,0 +1,10 @@
+.judge-mode{min-height:100vh;background:radial-gradient(ellipse at 80% 0%,#435577,#0a1128 60%);color:#f4f1ec;font-family:Outfit,system-ui,sans-serif;padding:clamp(14px,3vw,42px)}
+.judge-header{display:flex;align-items:center;gap:18px;flex-wrap:wrap;max-width:1150px;margin:auto}
+.judge-header h1{margin:3px 0;font-family:Unbounded,system-ui,sans-serif;font-size:clamp(24px,3vw,38px);letter-spacing:-.04em}
+.judge-brand{font-weight:800;letter-spacing:.2em;color:#ffd9a0;font-size:12px}
+.judge-back,.judge-time{border:1px solid #536381;border-radius:30px;padding:8px 14px;color:#c5d0e3;font-size:13px;text-decoration:none}
+.judge-back:hover{border-color:#ffd9a0;color:#ffd9a0}
+.judge-time{margin-left:auto}
+.judge-note{max-width:1150px;margin:12px auto;color:#c5d0e3;font-size:15px}
+.judge-mode iframe{display:block;width:100%;max-width:1150px;height:calc(100vh - 155px);min-height:620px;margin:auto;border:1px solid #344461;border-radius:20px;background:#0b1429}
+@media(max-width:600px){.judge-mode iframe{height:78vh;min-height:500px}.judge-time{margin-left:0}.judge-header{gap:8px}}

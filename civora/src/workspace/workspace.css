@@ -165,3 +165,6 @@
   .graph-columns {grid-template-columns:1fr 20px 1fr}
 }
 @media(prefers-reduced-motion:reduce) {.civora-app * {scroll-behavior:auto!important;transition:none!important}}
+.judge-link{display:inline-flex;align-items:center;gap:6px;color:#172238;background:#ffd9a0;border-radius:30px;padding:8px 13px;font-size:13px;font-weight:700;text-decoration:none;white-space:nowrap}
+.judge-link:hover,.judge-link:focus-visible{background:#ffe7bd;outline:2px solid #9fe3ff;outline-offset:2px}
+@media(max-width:600px){.header-end .judge-link{font-size:11px;padding:7px 9px}}

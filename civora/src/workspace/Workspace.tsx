@@ -191,6 +191,7 @@ export default function Workspace() {
       <Link className="brand-link" to="/" aria-label="Civora landing page"><span className="brand-star">✦</span> CIVORA</Link>
       <div className="header-context"><span className="live-dot"/> Behala masterplan</div>
       <div className="header-end"><button className={"runtime "+(runtime?.installed?"ready":"")} title="Refresh local model status" onClick={()=>api<Runtime>("/agent-lab/status").then(setRuntime).catch(()=>setRuntime(null))}>{runtime?.installed ? runtime.model : "Model offline"}</button>
+      <Link className="judge-link" to="/judge"><Icon name="play" size={15}/> Judge demo</Link>
       <select className="history-select" aria-label="Run history" value={run?.id || ""} onChange={e=>loadRun(e.target.value)}>
         <option value="">Run history</option>{history.map(r=><option value={r.id} key={r.id}>{new Date(r.created*1000).toLocaleDateString()} · {r.challenge?"Challenge":r.mode} · {r.id.slice(0,6)}</option>)}
       </select>
