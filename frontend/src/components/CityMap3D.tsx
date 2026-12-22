@@ -178,7 +178,7 @@ export const CityMap3D: React.FC<Props> = ({ frameIndex }) => {
           .setLngLat(e.lngLat)
           .setHTML(
             `<div class="space-y-1">
-              <div class="font-bold text-teal-300">${p.name}</div>
+              <div class="font-bold text-teal-700">${p.name}</div>
               <div>${p.is_24x7 ? "🟢 24×7 Open" : "🟡 Daytime UPHC (~10:30–17:30)"} • Cap ~${p.cap}/hr</div>
             </div>`
           )
@@ -269,7 +269,7 @@ export const CityMap3D: React.FC<Props> = ({ frameIndex }) => {
           popupEl.innerHTML = `
             <div style="font-weight:800;color:${res.color}">${res.name} (Age ${res.age})</div>
             <div style="color:#cbd5e1">${res.role} • ${res.hh}</div>
-            <div id="pop-thought" style="margin-top:6px;padding:5px;border-radius:6px;background:#0f172a;border:1px solid #334155;color:#99f6e4">
+            <div id="pop-thought" style="margin-top:6px;padding:5px;border-radius:6px;background:#0f172a;border:1px solid #334155;color:#12795d">
               Thinking locally via Ollama...
             </div>
           `;
@@ -443,7 +443,7 @@ export const CityMap3D: React.FC<Props> = ({ frameIndex }) => {
         style={{ background: overlayBg }}
       />
       {editTool !== "none" && (
-        <div className="pointer-events-none absolute left-1/2 top-20 z-20 -translate-x-1/2 rounded-full border border-teal-400/60 bg-slate-900/95 px-4 py-1.5 text-xs font-semibold text-teal-200 shadow-lg">
+        <div className="pointer-events-none absolute left-1/2 top-20 z-20 -translate-x-1/2 rounded-full border border-teal-400/60 bg-slate-900/95 px-4 py-1.5 text-xs font-semibold text-teal-700 shadow-lg">
           Click anywhere on Behala map to place{" "}
           {editTool === "add_clinic" ? "a new 24×7 Clinic" : "a proposed 200-Flat Tower"}
         </div>
@@ -451,20 +451,20 @@ export const CityMap3D: React.FC<Props> = ({ frameIndex }) => {
       {activeIncident && editTool === "none" && (
         <div className="absolute left-3 top-[60px] z-20 flex max-w-[380px] items-start gap-2 rounded-xl border border-red-400/60 bg-slate-900/95 p-2.5 text-[11px] shadow-2xl backdrop-blur-md">
           <div className="flex-1">
-            <div className="flex items-center gap-1.5 font-extrabold text-red-300">
+            <div className="flex items-center gap-1.5 font-extrabold text-red-700">
               <span>{activeIncident.title}</span>
-              <span className="rounded bg-red-950 px-1.5 py-0.5 font-mono text-[9px] text-red-100">
+              <span className="rounded bg-red-950 px-1.5 py-0.5 font-mono text-[9px] text-red-700">
                 {activeIncident.severity}
               </span>
             </div>
-            <div className="mt-0.5 text-[10px] text-amber-200">
+            <div className="mt-0.5 text-[10px] text-amber-700">
               {activeIncident.sim_time_label} • Reported by {activeIncident.reporter_name}
             </div>
-            <div className="mt-1 leading-snug text-slate-200">{activeIncident.cause_summary}</div>
+            <div className="mt-1 leading-snug text-slate-600">{activeIncident.cause_summary}</div>
           </div>
           <button
             onClick={clearActiveIncident}
-            className="rounded bg-slate-800 px-1.5 py-0.5 text-[10px] font-bold text-slate-300 hover:bg-slate-700"
+            className="rounded bg-slate-800 px-1.5 py-0.5 text-[10px] font-bold text-slate-600 hover:bg-slate-700"
           >
             ✕
           </button>

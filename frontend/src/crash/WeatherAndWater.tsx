@@ -77,7 +77,7 @@ const DampedWaterPuddle: React.FC<{
     if (ringRef.current) {
       ringRef.current.visible = d >= cell.ped_threshold_m;
       (ringRef.current.material as THREE.MeshBasicMaterial).color.set(
-        d >= cell.veh_threshold_m ? "#c0392b" : "#d89b52"
+        d >= cell.veh_threshold_m ? "#e8503a" : "#2f4bd8"
       );
     }
   });
@@ -102,7 +102,7 @@ const DampedWaterPuddle: React.FC<{
       </mesh>
       <mesh ref={ringRef} rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.03, 0]}>
         <ringGeometry args={[cell.radius_m * 0.88, cell.radius_m * 0.915, 64]} />
-        <meshBasicMaterial color="#d89b52" transparent opacity={0.78} side={THREE.DoubleSide} />
+        <meshBasicMaterial color="#2f4bd8" transparent opacity={0.78} side={THREE.DoubleSide} />
       </mesh>
     </group>
   );

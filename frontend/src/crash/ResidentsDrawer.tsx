@@ -174,15 +174,15 @@ export const ResidentsDrawer: React.FC<Props> = ({
 
   const riskLevel = activeRes.risk_tolerance || "MEDIUM";
   const riskPct = riskLevel === "HIGH" ? "85%" : riskLevel === "MEDIUM" ? "52%" : "22%";
-  const riskColor = riskLevel === "HIGH" ? "#2a9d8f" : riskLevel === "MEDIUM" ? "#d89b52" : "#f87171";
+  const riskColor = riskLevel === "HIGH" ? "#1f9e7a" : riskLevel === "MEDIUM" ? "#2f4bd8" : "#d9432e";
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-md">
-      <div className="flex h-[84vh] w-[1120px] max-w-[97vw] flex-col overflow-hidden rounded-2xl border border-white/15 bg-[#0e1218]/90 shadow-[0_32px_120px_rgba(0,0,0,0.75)] backdrop-blur-2xl">
+      <div className="flex h-[84vh] w-[1120px] max-w-[97vw] flex-col overflow-hidden rounded-2xl border border-white/15 bg-[#ffffff]/90 shadow-[0_32px_120px_rgba(0,0,0,0.75)] backdrop-blur-2xl">
         {/* Top Header */}
         <div className="flex items-start justify-between border-b border-white/10 px-5 py-3.5">
           <div>
-            <div className="flex items-center gap-2 font-mono text-[10px] font-bold tracking-[0.22em] text-[#d89b52]">
+            <div className="flex items-center gap-2 font-mono text-[10px] font-bold tracking-[0.22em] text-[#2f4bd8]">
               <Users className="h-3.5 w-3.5" /> SYNTHETIC CITIZEN REGISTRY & COGNITIVE PROFILES
             </div>
             <h2 className="mt-0.5 text-base font-bold tracking-tight text-white">
@@ -191,7 +191,7 @@ export const ResidentsDrawer: React.FC<Props> = ({
           </div>
           <button
             onClick={onClose}
-            className="rounded-xl border border-white/15 bg-white/5 p-1.5 text-[#eae5da]/75 hover:bg-white/10 hover:text-white"
+            className="rounded-xl border border-white/15 bg-white/5 p-1.5 text-[#1b2559]/75 hover:bg-white/10 hover:text-white"
             aria-label="Close Citizens Registry"
           >
             <X className="h-4 w-4" />
@@ -204,14 +204,14 @@ export const ResidentsDrawer: React.FC<Props> = ({
           <div className="flex w-full shrink-0 flex-col border-b border-white/10 bg-black/20 md:w-[340px] md:border-b-0 md:border-r">
             <div className="space-y-2 border-b border-white/10 p-3">
               <div className="relative">
-                <Search className="pointer-events-none absolute left-2.5 top-2 h-3.5 w-3.5 text-[#eae5da]/45" />
+                <Search className="pointer-events-none absolute left-2.5 top-2 h-3.5 w-3.5 text-[#1b2559]/45" />
                 <input
                   id="citizen-search"
                   name="citizen-search"
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
                   placeholder="Search name, house no, job, lifestyle..."
-                  className="w-full rounded-xl border border-white/15 bg-[#121720]/90 py-1.5 pl-8 pr-2.5 text-[11px] text-white outline-none focus:border-[#d89b52]"
+                  className="w-full rounded-xl border border-white/15 bg-[#ffffff]/90 py-1.5 pl-8 pr-2.5 text-[11px] text-white outline-none focus:border-[#2f4bd8]"
                 />
               </div>
               <div className="flex flex-wrap gap-1 font-mono text-[8.5px]">
@@ -228,8 +228,8 @@ export const ResidentsDrawer: React.FC<Props> = ({
                     onClick={() => setFilter(k)}
                     className={`rounded-full border px-2 py-0.5 font-bold transition ${
                       filter === k
-                        ? "border-[#d89b52]/70 bg-[#d89b52]/20 text-[#f0be7d]"
-                        : "border-white/10 bg-white/5 text-[#eae5da]/70 hover:text-white"
+                        ? "border-[#2f4bd8]/70 bg-[#2f4bd8]/20 text-[#2a3fb8]"
+                        : "border-white/10 bg-white/5 text-[#1b2559]/70 hover:text-white"
                     }`}
                   >
                     {lbl}
@@ -243,17 +243,17 @@ export const ResidentsDrawer: React.FC<Props> = ({
                 const isSel = r.id === activeRes.id;
                 const statusColor =
                   r.status === "CUT_OFF"
-                    ? "bg-[#c0392b]/25 text-[#fca5a5]"
+                    ? "bg-[#e8503a]/25 text-[#b8321f]"
                     : r.status === "REROUTED"
-                    ? "bg-[#d89b52]/20 text-[#f0be7d]"
-                    : "bg-[#2a9d8f]/20 text-[#5eead4]";
+                    ? "bg-[#2f4bd8]/20 text-[#2a3fb8]"
+                    : "bg-[#1f9e7a]/20 text-[#12795d]";
                 return (
                   <button
                     key={r.id}
                     onClick={() => setSelectedId(r.id)}
                     className={`w-full rounded-xl border p-2.5 text-left transition ${
                       isSel
-                        ? "border-[#d89b52]/80 bg-[#d89b52]/15 shadow-lg"
+                        ? "border-[#2f4bd8]/80 bg-[#2f4bd8]/15 shadow-lg"
                         : "border-white/10 bg-white/5 hover:border-white/25 hover:bg-white/10"
                     }`}
                   >
@@ -262,9 +262,9 @@ export const ResidentsDrawer: React.FC<Props> = ({
                         <AgentAvatarSvg r={r} size={38} />
                         <div className="min-w-0">
                           <div className="truncate text-[11.5px] font-bold text-white">
-                            {r.name} <span className="font-normal text-[#eae5da]/55">({r.age})</span>
+                            {r.name} <span className="font-normal text-[#1b2559]/55">({r.age})</span>
                           </div>
-                          <div className="truncate font-mono text-[8.5px] text-[#eae5da]/60">
+                          <div className="truncate font-mono text-[8.5px] text-[#1b2559]/60">
                             {r.id} · {r.house_no || r.household}
                           </div>
                         </div>
@@ -273,14 +273,14 @@ export const ResidentsDrawer: React.FC<Props> = ({
                         {r.status}
                       </span>
                     </div>
-                    <div className="mt-1.5 truncate text-[10px] text-[#eae5da]/80">
+                    <div className="mt-1.5 truncate text-[10px] text-[#1b2559]/80">
                       {r.job || r.role}
                     </div>
                     <div className="mt-1 flex items-center justify-between font-mono text-[8px]">
-                      <span className="rounded bg-black/30 px-1.5 py-0.5 text-[#f0be7d]/90">
+                      <span className="rounded bg-black/30 px-1.5 py-0.5 text-[#2a3fb8]/90">
                         {r.lifestyle || r.role}
                       </span>
-                      <span className="text-[#eae5da]/45">{r.risk_tolerance || "MED"} risk</span>
+                      <span className="text-[#1b2559]/45">{r.risk_tolerance || "MED"} risk</span>
                     </div>
                   </button>
                 );
@@ -297,21 +297,21 @@ export const ResidentsDrawer: React.FC<Props> = ({
                 <div>
                   <div className="flex flex-wrap items-center gap-2">
                     <h3 className="text-lg font-bold text-white">{activeRes.name}</h3>
-                    <span className="rounded-full border border-white/15 bg-white/10 px-2 py-0.5 font-mono text-[9px] text-[#eae5da]">
+                    <span className="rounded-full border border-white/15 bg-white/10 px-2 py-0.5 font-mono text-[9px] text-[#1b2559]">
                       {activeRes.id} · Age {activeRes.age}
                     </span>
-                    <span className="rounded-full border border-[#d89b52]/50 bg-[#d89b52]/20 px-2 py-0.5 font-mono text-[9px] font-bold text-[#f0be7d]">
+                    <span className="rounded-full border border-[#2f4bd8]/50 bg-[#2f4bd8]/20 px-2 py-0.5 font-mono text-[9px] font-bold text-[#2a3fb8]">
                       {activeRes.lifestyle || activeRes.role}
                     </span>
                   </div>
-                  <div className="mt-1.5 flex flex-wrap gap-x-4 gap-y-1 text-[11px] text-[#eae5da]/80">
+                  <div className="mt-1.5 flex flex-wrap gap-x-4 gap-y-1 text-[11px] text-[#1b2559]/80">
                     <span className="flex items-center gap-1">
-                      <Home className="h-3.5 w-3.5 text-[#d89b52]" />
+                      <Home className="h-3.5 w-3.5 text-[#2f4bd8]" />
                       <b>{activeRes.house_no || activeRes.household}</b>
-                      <span className="font-mono text-[9px] text-[#eae5da]/45">({activeRes.household})</span>
+                      <span className="font-mono text-[9px] text-[#1b2559]/45">({activeRes.household})</span>
                     </span>
                     <span className="flex items-center gap-1">
-                      <Briefcase className="h-3.5 w-3.5 text-[#5eead4]" />
+                      <Briefcase className="h-3.5 w-3.5 text-[#12795d]" />
                       {activeRes.job || activeRes.role}
                     </span>
                   </div>
@@ -326,12 +326,12 @@ export const ResidentsDrawer: React.FC<Props> = ({
                   }}
                   className="flex items-center gap-1.5 rounded-xl border border-white/20 bg-white/10 px-3 py-1.5 font-mono text-[9.5px] font-bold text-white hover:bg-white/20"
                 >
-                  <Compass className="h-3.5 w-3.5 text-[#d89b52]" /> Focus in 3D
+                  <Compass className="h-3.5 w-3.5 text-[#2f4bd8]" /> Focus in 3D
                 </button>
                 <button
                   disabled={busyVoice}
                   onClick={hearVoice}
-                  className="flex items-center gap-1.5 rounded-xl border border-[#d89b52]/50 bg-[#d89b52]/15 px-3 py-1.5 font-mono text-[9.5px] font-bold text-[#f0be7d] hover:bg-[#d89b52]/25"
+                  className="flex items-center gap-1.5 rounded-xl border border-[#2f4bd8]/50 bg-[#2f4bd8]/15 px-3 py-1.5 font-mono text-[9.5px] font-bold text-[#2a3fb8] hover:bg-[#2f4bd8]/25"
                 >
                   <MessageSquare className="h-3.5 w-3.5" /> {busyVoice ? "..." : "Voice"}
                 </button>
@@ -339,50 +339,50 @@ export const ResidentsDrawer: React.FC<Props> = ({
             </div>
 
             {voiceLine && (
-              <div className="rounded-xl border border-[#d89b52]/45 bg-[#d89b52]/10 px-4 py-2 text-[11.5px] italic text-[#f5e7d0]">
-                “{voiceLine.text}” <span className="ml-2 not-italic font-mono text-[8.5px] text-[#eae5da]/55">via {voiceLine.provider}</span>
+              <div className="rounded-xl border border-[#2f4bd8]/45 bg-[#2f4bd8]/10 px-4 py-2 text-[11.5px] italic text-[#1b2559]">
+                “{voiceLine.text}” <span className="ml-2 not-italic font-mono text-[8.5px] text-[#1b2559]/55">via {voiceLine.provider}</span>
               </div>
             )}
 
             {/* Routine + Mobility Strip */}
             <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
               <div className="rounded-xl border border-white/10 bg-black/25 p-3 md:col-span-2">
-                <div className="flex items-center gap-1.5 font-mono text-[8.5px] font-bold tracking-wider text-[#d89b52]">
+                <div className="flex items-center gap-1.5 font-mono text-[8.5px] font-bold tracking-wider text-[#2f4bd8]">
                   <Clock className="h-3 w-3" /> DAILY LIFESTYLE ROUTINE
                 </div>
-                <div className="mt-1.5 text-[11px] leading-relaxed text-[#eae5da]">
+                <div className="mt-1.5 text-[11px] leading-relaxed text-[#1b2559]">
                   {activeRes.daily_routine || `Home (${activeRes.origin}) → ${activeRes.destination_label || activeRes.destination}`}
                 </div>
-                <div className="mt-1 font-mono text-[9px] text-[#eae5da]/55">
+                <div className="mt-1 font-mono text-[9px] text-[#1b2559]/55">
                   Current Trip: {activeRes.origin} → {activeRes.destination_label || activeRes.destination} ({activeRes.travel_min.toFixed(1)} min · +{activeRes.delay_min.toFixed(1)}m delay)
                 </div>
               </div>
 
               <div className="rounded-xl border border-white/10 bg-black/25 p-3">
-                <div className="flex items-center gap-1.5 font-mono text-[8.5px] font-bold tracking-wider text-[#5eead4]">
+                <div className="flex items-center gap-1.5 font-mono text-[8.5px] font-bold tracking-wider text-[#12795d]">
                   <Activity className="h-3 w-3" /> MOBILITY & PACE
                 </div>
                 <div className="mt-1 font-mono text-sm font-bold text-white">
                   {activeRes.walk_speed_mps.toFixed(2)} m/s
                 </div>
-                <div className="font-mono text-[9px] uppercase text-[#eae5da]/60">
+                <div className="font-mono text-[9px] uppercase text-[#1b2559]/60">
                   {activeRes.mobility.replace(/_/g, " ")} · {activeRes.mode}
                 </div>
               </div>
             </div>
 
             {/* HOW THIS AGENT INDEPENDENTLY THINKS */}
-            <div className="rounded-2xl border border-[#2a9d8f]/40 bg-[#2a9d8f]/10 p-4">
+            <div className="rounded-2xl border border-[#1f9e7a]/40 bg-[#1f9e7a]/10 p-4">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <div className="flex items-center gap-1.5 font-mono text-[10px] font-bold tracking-wider text-[#5eead4]">
+                <div className="flex items-center gap-1.5 font-mono text-[10px] font-bold tracking-wider text-[#12795d]">
                   <Brain className="h-4 w-4" /> HOW {activeRes.name.toUpperCase()} INDEPENDENTLY THINKS
                 </div>
-                <span className="rounded bg-black/30 px-2 py-0.5 font-mono text-[8.5px] text-[#eae5da]/80">
+                <span className="rounded bg-black/30 px-2 py-0.5 font-mono text-[8.5px] text-[#1b2559]/80">
                   Priority: <b>{activeRes.decision_priority || "Safety"}</b>
                 </span>
               </div>
 
-              <p className="mt-2 text-[11.5px] leading-relaxed text-[#f0ebe0]">
+              <p className="mt-2 text-[11.5px] leading-relaxed text-[#1b2559]">
                 {activeRes.thinking_profile || "Evaluates road flooding, lane clearance, and previous-day memories before selecting a route or escalating to Ward 130 Command."}
               </p>
 
@@ -390,7 +390,7 @@ export const ResidentsDrawer: React.FC<Props> = ({
               <div className="mt-3 grid grid-cols-1 gap-3 md:grid-cols-2">
                 <div className="rounded-xl bg-black/25 p-2.5">
                   <div className="flex items-center justify-between font-mono text-[8.5px]">
-                    <span className="text-[#eae5da]/65">RISK TOLERANCE</span>
+                    <span className="text-[#1b2559]/65">RISK TOLERANCE</span>
                     <span className="font-bold" style={{ color: riskColor }}>{riskLevel}</span>
                   </div>
                   <div className="mt-1.5 h-2 w-full overflow-hidden rounded-full bg-white/10">
@@ -402,10 +402,10 @@ export const ResidentsDrawer: React.FC<Props> = ({
                 </div>
 
                 <div className="rounded-xl bg-black/25 p-2.5">
-                  <div className="flex items-center gap-1 font-mono text-[8.5px] text-[#fca5a5]">
+                  <div className="flex items-center gap-1 font-mono text-[8.5px] text-[#b8321f]">
                     <ShieldAlert className="h-3 w-3" /> MUNICIPAL REPORT TRIGGER
                   </div>
-                  <div className="mt-1 text-[10px] text-[#eae5da]/85">
+                  <div className="mt-1 text-[10px] text-[#1b2559]/85">
                     {activeRes.report_threshold || "Flood depth ≥ 0.10m or blocked critical access"}
                   </div>
                 </div>
@@ -414,23 +414,23 @@ export const ResidentsDrawer: React.FC<Props> = ({
               {/* Transparent 3-Layer Cognition Pipeline */}
               <div className="mt-3 grid grid-cols-1 gap-2 font-mono text-[9px] md:grid-cols-3">
                 <div className="rounded-lg border border-white/10 bg-black/30 p-2">
-                  <div className="flex items-center gap-1 font-bold text-[#9fb3c8]"><Cpu className="h-3 w-3" /> 1. PHYSICS & GRAPH</div>
-                  <div className="mt-0.5 text-[#eae5da]/65">NetworkX checks real water depth, width & clinic hours.</div>
+                  <div className="flex items-center gap-1 font-bold text-[#5d6896]"><Cpu className="h-3 w-3" /> 1. PHYSICS & GRAPH</div>
+                  <div className="mt-0.5 text-[#1b2559]/65">NetworkX checks real water depth, width & clinic hours.</div>
                 </div>
                 <div className="rounded-lg border border-white/10 bg-black/30 p-2">
-                  <div className="flex items-center gap-1 font-bold text-[#f0be7d]"><Database className="h-3 w-3" /> 2. SQLITE MEMORY</div>
-                  <div className="mt-0.5 text-[#eae5da]/65">Reads past {memories.length} logged days for habitual contrast.</div>
+                  <div className="flex items-center gap-1 font-bold text-[#2a3fb8]"><Database className="h-3 w-3" /> 2. SQLITE MEMORY</div>
+                  <div className="mt-0.5 text-[#1b2559]/65">Reads past {memories.length} logged days for habitual contrast.</div>
                 </div>
                 <div className="rounded-lg border border-white/10 bg-black/30 p-2">
-                  <div className="flex items-center gap-1 font-bold text-[#5eead4]"><Sparkles className="h-3 w-3" /> 3. LIVE LLM MIND</div>
-                  <div className="mt-0.5 text-[#eae5da]/65">Groq → lazy Ollama decides route, mood & ticket.</div>
+                  <div className="flex items-center gap-1 font-bold text-[#12795d]"><Sparkles className="h-3 w-3" /> 3. LIVE LLM MIND</div>
+                  <div className="mt-0.5 text-[#1b2559]/65">Groq → lazy Ollama decides route, mood & ticket.</div>
                 </div>
               </div>
             </div>
 
             {/* Test Independent Thought Live */}
             <div className="rounded-2xl border border-white/15 bg-black/25 p-3.5">
-              <div className="mb-2 font-mono text-[9px] font-bold tracking-wider text-[#d89b52]">
+              <div className="mb-2 font-mono text-[9px] font-bold tracking-wider text-[#2f4bd8]">
                 TRIGGER AN INDEPENDENT LLM DECISION FOR {activeRes.name.split(" ")[0].toUpperCase()}
               </div>
               <div className="flex flex-wrap gap-2">
@@ -439,28 +439,28 @@ export const ResidentsDrawer: React.FC<Props> = ({
                   name="agent-thought-activity"
                   value={activity}
                   onChange={(e) => setActivity(e.target.value)}
-                  className="min-w-[240px] flex-1 rounded-xl border border-white/15 bg-[#121720]/90 px-3 py-1.5 text-[11px] text-white outline-none focus:border-[#d89b52]"
+                  className="min-w-[240px] flex-1 rounded-xl border border-white/15 bg-[#ffffff]/90 px-3 py-1.5 text-[11px] text-white outline-none focus:border-[#2f4bd8]"
                   placeholder="Enter a scenario or activity..."
                 />
                 <button
                   disabled={busyThink}
                   onClick={askResidentToThink}
-                  className="flex items-center gap-1.5 rounded-xl bg-[#d89b52] px-4 py-1.5 font-mono text-[10px] font-extrabold text-[#111317] shadow-lg transition hover:bg-[#e5ae68] disabled:opacity-50"
+                  className="flex items-center gap-1.5 rounded-xl bg-[#2f4bd8] px-4 py-1.5 font-mono text-[10px] font-extrabold text-[#ffffff] shadow-lg transition hover:bg-[#4d66e6] disabled:opacity-50"
                 >
                   <Sparkles className="h-3.5 w-3.5" />
                   {busyThink ? "THINKING..." : "THINK NOW (LIVE LLM)"}
                 </button>
               </div>
-              {err && <div className="mt-2 font-mono text-[9.5px] text-[#fca5a5]">{err}</div>}
+              {err && <div className="mt-2 font-mono text-[9.5px] text-[#b8321f]">{err}</div>}
             </div>
 
             {/* Agent's Personal SQLite Memory Log */}
             <div>
-              <div className="mb-2 font-mono text-[9.5px] font-bold tracking-wider text-[#eae5da]/75">
+              <div className="mb-2 font-mono text-[9.5px] font-bold tracking-wider text-[#1b2559]/75">
                 PERSISTENT MEMORY LOG ({memories.length} RECORDED THOUGHTS)
               </div>
               {memories.length === 0 ? (
-                <div className="rounded-xl border border-dashed border-white/15 bg-white/5 p-4 text-center text-[10.5px] text-[#eae5da]/55">
+                <div className="rounded-xl border border-dashed border-white/15 bg-white/5 p-4 text-center text-[10.5px] text-[#1b2559]/55">
                   No recorded decisions yet for {activeRes.name}. Click <b>THINK NOW (LIVE LLM)</b> above to generate their first real memory!
                 </div>
               ) : (
@@ -470,25 +470,25 @@ export const ResidentsDrawer: React.FC<Props> = ({
                       key={m.id}
                       className={`rounded-xl border p-3 text-[10.5px] ${
                         m.reported_to_parent
-                          ? "border-[#c0392b]/50 bg-[#c0392b]/10"
+                          ? "border-[#e8503a]/50 bg-[#e8503a]/10"
                           : "border-white/10 bg-white/5"
                       }`}
                     >
                       <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-[8.5px]">
-                        <span className="text-[#eae5da]/80">
-                          <b>D{m.sim_day} · {m.time_label}</b> · {m.weather} · {m.water_depth_m.toFixed(2)}m · <span className="text-[#f0be7d]">{m.chosen_action}</span>
+                        <span className="text-[#1b2559]/80">
+                          <b>D{m.sim_day} · {m.time_label}</b> · {m.weather} · {m.water_depth_m.toFixed(2)}m · <span className="text-[#2a3fb8]">{m.chosen_action}</span>
                         </span>
                         <div className="flex items-center gap-1.5">
                           {m.reported_to_parent && (
-                            <span className="flex items-center gap-0.5 rounded bg-[#c0392b] px-1.5 py-0.5 text-[7.5px] font-bold text-white">
+                            <span className="flex items-center gap-0.5 rounded bg-[#e8503a] px-1.5 py-0.5 text-[7.5px] font-bold text-[#fff]">
                               <Radio className="h-2.5 w-2.5" /> REPORTED
                             </span>
                           )}
-                          <span className="text-[#eae5da]/45">{m.llm_provider}</span>
+                          <span className="text-[#1b2559]/45">{m.llm_provider}</span>
                         </div>
                       </div>
-                      <div className="mt-1 text-[#eae5da]/75">{m.activity}</div>
-                      <p className="mt-1 italic text-[#f5efe2]">“{m.reason}”</p>
+                      <div className="mt-1 text-[#1b2559]/75">{m.activity}</div>
+                      <p className="mt-1 italic text-[#1b2559]">“{m.reason}”</p>
                     </div>
                   ))}
                 </div>

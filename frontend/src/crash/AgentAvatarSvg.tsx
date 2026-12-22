@@ -16,11 +16,11 @@ export const AgentAvatarSvg: React.FC<{ r: MPResident; size?: number }> = ({ r, 
         <rect x="4" y="4" width="56" height="56" rx="14" fill="#1b2230" stroke="#ef4444" strokeWidth="2" />
         <rect x="26" y="16" width="10" height="5" rx="2" fill="#ef4444" />
         <rect x="11" y="21" width="42" height="23" rx="4" fill="#f5f3ee" />
-        <rect x="11" y="31" width="42" height="5" fill="#c0392b" />
+        <rect x="11" y="31" width="42" height="5" fill="#e8503a" />
         <rect x="38" y="25" width="12" height="9" rx="2" fill="#1f2937" />
-        <path d="M21 25h5v9h-5zM19 27h9v5h-9z" fill="#c0392b" />
-        <circle cx="20" cy="45" r="5" fill="#111317" stroke="#94a3b8" strokeWidth="2" />
-        <circle cx="44" cy="45" r="5" fill="#111317" stroke="#94a3b8" strokeWidth="2" />
+        <path d="M21 25h5v9h-5zM19 27h9v5h-9z" fill="#e8503a" />
+        <circle cx="20" cy="45" r="5" fill="#ffffff" stroke="#94a3b8" strokeWidth="2" />
+        <circle cx="44" cy="45" r="5" fill="#ffffff" stroke="#94a3b8" strokeWidth="2" />
       </svg>
     );
   }
@@ -43,12 +43,12 @@ export const AgentAvatarSvg: React.FC<{ r: MPResident; size?: number }> = ({ r, 
       {/* Shirt / Torso Accent */}
       <rect x="24" y="30" width="16" height="13" rx="5" fill={isMedic ? "#e2e8f0" : r.color} />
       {/* Maternal golden sash */}
-      {isMaternal && <path d="M22 33 L42 43" stroke="#f0be7d" strokeWidth="3.2" strokeLinecap="round" />}
+      {isMaternal && <path d="M22 33 L42 43" stroke="#2a3fb8" strokeWidth="3.2" strokeLinecap="round" />}
       {/* Medic Cross */}
       {isMedic && (
         <g>
-          <rect x="28" y="36" width="8" height="2.6" fill={r.id === "R-008" ? "#c0392b" : "#2a9d8f"} />
-          <rect x="30.7" y="33.3" width="2.6" height="8" fill={r.id === "R-008" ? "#c0392b" : "#2a9d8f"} />
+          <rect x="28" y="36" width="8" height="2.6" fill={r.id === "R-008" ? "#e8503a" : "#1f9e7a"} />
+          <rect x="30.7" y="33.3" width="2.6" height="8" fill={r.id === "R-008" ? "#e8503a" : "#1f9e7a"} />
         </g>
       )}
       {/* Senior Cane */}

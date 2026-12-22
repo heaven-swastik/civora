@@ -124,7 +124,7 @@ const SmoothHuman: React.FC<{
         </mesh>
         <mesh position={[0, 1.0, 0]}>
           <boxGeometry args={[2.2, 0.34, 3.65]} />
-          <meshBasicMaterial color="#c0392b" />
+          <meshBasicMaterial color="#e8503a" />
         </mesh>
         <mesh position={[0, 1.35, 1.65]}>
           <boxGeometry args={[1.78, 0.68, 1.22]} />
@@ -137,23 +137,23 @@ const SmoothHuman: React.FC<{
         {[[-0.95, 0.36, 1.4], [0.95, 0.36, 1.4], [-0.95, 0.36, -1.4], [0.95, 0.36, -1.4]].map((wp, wi) => (
           <mesh key={wi} position={wp as [number, number, number]} rotation={[0, 0, Math.PI / 2]}>
             <cylinderGeometry args={[0.38, 0.38, 0.26, 12]} />
-            <meshStandardMaterial color="#111317" roughness={0.8} />
+            <meshStandardMaterial color="#ffffff" roughness={0.8} />
           </mesh>
         ))}
         {/* Tiny permanent name badge OR expanded thought bubble when followed */}
         <Html position={[0, 2.95, 0]} center distanceFactor={isFollowed || selected ? 38 : 68} zIndexRange={[18, 30]} style={{ pointerEvents: "none" }}>
           {(selected || isFollowed) && thought ? (
-            <div className={`w-[265px] rounded-xl border px-3 py-2 shadow-2xl backdrop-blur-md ${thought.reported ? "border-[#c0392b]/80 bg-[#0e1218]/90" : "border-[#d89b52]/80 bg-[#0e1218]/90"}`}>
+            <div className={`w-[265px] rounded-xl border px-3 py-2 shadow-2xl backdrop-blur-md ${thought.reported ? "border-[#e8503a]/80 bg-[#ffffff]/90" : "border-[#2f4bd8]/80 bg-[#ffffff]/90"}`}>
               <div className="flex items-center justify-between font-mono text-[9.5px] font-bold text-white">
                 <span>🚑 AMB-01 · {r.name}</span>
-                {thought.reported && <span className="rounded bg-[#c0392b] px-1.5 py-0.5 text-[7px] text-white">SOS</span>}
+                {thought.reported && <span className="rounded bg-[#e8503a] px-1.5 py-0.5 text-[7px] text-[#fff]">SOS</span>}
               </div>
-              <div className="mt-0.5 font-mono text-[8px] font-bold text-[#f0be7d]">{thought.action}</div>
-              <div className="mt-1 text-[10px] leading-snug text-[#f5efe2]">“{thought.quote}”</div>
-              <div className="mt-1 font-mono text-[7.5px] text-[#eae5da]/55">{thought.provider}</div>
+              <div className="mt-0.5 font-mono text-[8px] font-bold text-[#2a3fb8]">{thought.action}</div>
+              <div className="mt-1 text-[10px] leading-snug text-[#1b2559]">“{thought.quote}”</div>
+              <div className="mt-1 font-mono text-[7.5px] text-[#1b2559]/55">{thought.provider}</div>
             </div>
           ) : (
-            <div className="whitespace-nowrap rounded-full border border-[#ef4444]/60 bg-[#0e1218]/90 px-2 py-0.5 font-mono text-[8px] font-bold text-[#fca5a5] shadow">
+            <div className="whitespace-nowrap rounded-full border border-[#ef4444]/60 bg-[#ffffff]/90 px-2 py-0.5 font-mono text-[8px] font-bold text-[#b8321f] shadow">
               AMB-01
             </div>
           )}
@@ -163,13 +163,13 @@ const SmoothHuman: React.FC<{
   }
 
   const ringColor = isConfirmed
-    ? "#2a9d8f"
+    ? "#1f9e7a"
     : r.status === "CUT_OFF"
-    ? "#c0392b"
+    ? "#e8503a"
     : r.status === "REROUTED"
-    ? "#d89b52"
+    ? "#2f4bd8"
     : selected || isFollowed
-    ? "#5eead4"
+    ? "#12795d"
     : null;
 
   return (
@@ -238,11 +238,11 @@ const SmoothHuman: React.FC<{
         <group position={[0, 1.42, 0.28]}>
           <mesh>
             <boxGeometry args={[0.26, 0.08, 0.05]} />
-            <meshBasicMaterial color={r.id === "R-008" ? "#c0392b" : "#2a9d8f"} />
+            <meshBasicMaterial color={r.id === "R-008" ? "#e8503a" : "#1f9e7a"} />
           </mesh>
           <mesh>
             <boxGeometry args={[0.08, 0.26, 0.05]} />
-            <meshBasicMaterial color={r.id === "R-008" ? "#c0392b" : "#2a9d8f"} />
+            <meshBasicMaterial color={r.id === "R-008" ? "#e8503a" : "#1f9e7a"} />
           </mesh>
         </group>
       )}
@@ -251,7 +251,7 @@ const SmoothHuman: React.FC<{
       {isMaternal && (
         <mesh position={[0, 1.55, 0]} rotation={[0.45, 0, 0.35]}>
           <torusGeometry args={[0.31, 0.06, 8, 20]} />
-          <meshStandardMaterial color="#f0be7d" roughness={0.4} />
+          <meshStandardMaterial color="#2a3fb8" roughness={0.4} />
         </mesh>
       )}
 
@@ -281,19 +281,19 @@ const SmoothHuman: React.FC<{
           style={{ pointerEvents: "none" }}
         >
           {(selected || isFollowed) && thought ? (
-            <div className={`w-[265px] rounded-xl border px-3 py-2 shadow-2xl backdrop-blur-md ${thought.reported ? "border-[#c0392b]/80 bg-[#0e1218]/90" : "border-white/25 bg-[#0e1218]/90"}`}>
+            <div className={`w-[265px] rounded-xl border px-3 py-2 shadow-2xl backdrop-blur-md ${thought.reported ? "border-[#e8503a]/80 bg-[#ffffff]/90" : "border-white/25 bg-[#ffffff]/90"}`}>
               <div className="flex items-center justify-between gap-2 whitespace-nowrap font-mono text-[9.5px] font-bold text-white">
                 <span>
                   <span style={{ color: r.color }}>●</span> {r.name}
                 </span>
-                {thought.reported && <span className="rounded bg-[#c0392b] px-1.5 py-0.5 text-[7px] text-white">REPORTED</span>}
+                {thought.reported && <span className="rounded bg-[#e8503a] px-1.5 py-0.5 text-[7px] text-[#fff]">REPORTED</span>}
               </div>
-              <div className="mt-0.5 font-mono text-[8px] font-bold text-[#f0be7d]">{thought.action}</div>
-              <div className="mt-1 text-[10px] leading-snug text-[#f5efe2]">“{thought.quote}”</div>
-              <div className="mt-1 font-mono text-[7.5px] text-[#eae5da]/55">{thought.provider}</div>
+              <div className="mt-0.5 font-mono text-[8px] font-bold text-[#2a3fb8]">{thought.action}</div>
+              <div className="mt-1 text-[10px] leading-snug text-[#1b2559]">“{thought.quote}”</div>
+              <div className="mt-1 font-mono text-[7.5px] text-[#1b2559]/55">{thought.provider}</div>
             </div>
           ) : (
-            <div className="flex items-center gap-1 whitespace-nowrap rounded-full border border-white/20 bg-[#0e1218]/80 px-1.5 py-0.5 font-mono text-[7.5px] font-bold text-white shadow">
+            <div className="flex items-center gap-1 whitespace-nowrap rounded-full border border-white/20 bg-[#ffffff]/80 px-1.5 py-0.5 font-mono text-[7.5px] font-bold text-white shadow">
               <span className="h-1.5 w-1.5 rounded-full" style={{ backgroundColor: haltedByMind ? "#ef4444" : r.color }} />
               {shortTag(r)}{llmAction === "CANCEL_TRIP" ? " (HOME)" : llmAction === "DELAY_DEPARTURE" ? " (WAIT)" : ""}
             </div>
@@ -353,10 +353,10 @@ export const LivingResidents: React.FC<Props> = ({
       ))}
 
       {blockedLinePts.length >= 2 && (
-        <Line points={blockedLinePts} color="#c0392b" lineWidth={3.2} dashed dashSize={2.0} gapSize={1.2} />
+        <Line points={blockedLinePts} color="#e8503a" lineWidth={3.2} dashed dashSize={2.0} gapSize={1.2} />
       )}
       {detourLinePts.length >= 2 && (
-        <Line points={detourLinePts} color="#2a9d8f" lineWidth={3.4} />
+        <Line points={detourLinePts} color="#1f9e7a" lineWidth={3.4} />
       )}
 
       {activeIncident && (
@@ -364,7 +364,7 @@ export const LivingResidents: React.FC<Props> = ({
           <mesh ref={pulseRef} rotation={[-Math.PI / 2, 0, 0]}>
             <ringGeometry args={[3.2, 3.85, 48]} />
             <meshBasicMaterial
-              color={activeIncident.severity === "CRITICAL" ? "#c0392b" : "#d89b52"}
+              color={activeIncident.severity === "CRITICAL" ? "#e8503a" : "#2f4bd8"}
               transparent
               opacity={0.85}
               side={THREE.DoubleSide}

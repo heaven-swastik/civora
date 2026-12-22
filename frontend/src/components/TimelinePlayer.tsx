@@ -43,24 +43,24 @@ export const TimelinePlayer: React.FC<Props> = ({
         onChange={(e) => setFrameIndex(Number(e.target.value))}
         className="w-40 accent-teal-400"
       />
-      <span className="font-mono text-xs font-bold text-teal-300">
+      <span className="font-mono text-xs font-bold text-teal-700">
         {hh}:{mm}
       </span>
 
       <select
         value={speed}
         onChange={(e) => setSpeed(Number(e.target.value))}
-        className="rounded border border-slate-700 bg-slate-800 px-1.5 py-0.5 text-[10.5px] text-slate-200"
+        className="rounded border border-slate-700 bg-slate-800 px-1.5 py-0.5 text-[10.5px] text-slate-600"
       >
         <option value={1}>1×</option>
         <option value={2}>2×</option>
         <option value={4}>4×</option>
       </select>
 
-      <span className="hidden text-slate-400 md:inline">
-        Click any agent • <span className="text-teal-400">●</span> 24×7 Hosp{" "}
-        <span className="text-sky-400">●</span> Clinic{" "}
-        <span className="text-red-400">●</span> Failed
+      <span className="hidden text-slate-600 md:inline">
+        Click any agent • <span className="text-teal-700">●</span> 24×7 Hosp{" "}
+        <span className="text-sky-700">●</span> Clinic{" "}
+        <span className="text-red-700">●</span> Failed
       </span>
     </div>
   );
