@@ -225,8 +225,8 @@ export const MasterplanCanvas: React.FC<SceneProps> = (props) => {
   const raining = snapshot.rain_mm_hr > 5;
   const wetness = snapshot.rain_mm_hr > 60 ? 1.0 : snapshot.rain_mm_hr > 15 ? 0.55 : 0.0;
 
-  const skyHex = isNight ? "#1a2230" : isEvening ? "#585252" : raining ? "#8f9aa4" : "#cfd9e0";
-  const sunColor = isNight ? "#a5bcd6" : isEvening ? "#f0b984" : raining ? "#e2e8f0" : "#fff7e8";
+  const skyHex = isNight ? "#c9d8f8" : isEvening ? "#dbe6fb" : raining ? "#dce7fb" : "#eaf1ff";
+  const sunColor = isNight ? "#cfe0ff" : isEvening ? "#ffd3c2" : raining ? "#f4f7ff" : "#fffaf2";
   const sunIntensity = isNight ? 0.65 : isEvening ? 1.55 : raining ? 1.35 : 2.25;
 
   return (
@@ -245,7 +245,7 @@ export const MasterplanCanvas: React.FC<SceneProps> = (props) => {
         <color attach="background" args={[skyHex]} />
         <fog attach="fog" args={[skyHex, 210, 440]} />
         <ambientLight intensity={isNight ? 0.28 : 0.48} />
-        <hemisphereLight args={[sunColor, "#6c6d66", isNight ? 0.65 : 1.28]} />
+        <hemisphereLight args={[sunColor, "#cfe8d6", isNight ? 0.65 : 1.28]} />
         <directionalLight
           position={[isNight ? -65 : 95, isNight ? 70 : 112, 82]}
           intensity={sunIntensity}

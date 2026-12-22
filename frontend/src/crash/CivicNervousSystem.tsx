@@ -110,12 +110,12 @@ export const CivicNervousSystem: React.FC<Props> = ({
 
   const hubColor =
     stage === "COUNTERFACTUAL" && !showingExtreme
-      ? "#2a9d8f"
+      ? "#1f9e7a"
       : stage === "INVESTIGATING" || stage === "HUMAN_GATE"
-      ? "#d89b52"
+      ? "#2f4bd8"
       : citizenReports.length > 0
-      ? "#f87171"
-      : "#2a9d8f";
+      ? "#d9432e"
+      : "#1f9e7a";
 
   const showSos = (stage === "INVESTIGATING" || stage === "HUMAN_GATE") && citizenReports.length > 0 && stormMinute >= 10;
   const showWorkOrderArcs = stage === "COUNTERFACTUAL" && !showingExtreme && workOrderTargets.length > 0;
@@ -135,12 +135,12 @@ export const CivicNervousSystem: React.FC<Props> = ({
         </mesh>
         <mesh ref={ringRef} position={[0, 12.2, 0]} rotation={[Math.PI / 2, 0, 0]}>
           <ringGeometry args={[5.2, 5.7, 36]} />
-          <meshBasicMaterial color="#eae5da" transparent opacity={0.32} side={THREE.DoubleSide} />
+          <meshBasicMaterial color="#1b2559" transparent opacity={0.32} side={THREE.DoubleSide} />
         </mesh>
         <Html position={[0, 15.8, 0]} center distanceFactor={96} zIndexRange={[22, 32]} style={{ pointerEvents: "auto" }}>
           <button
             onClick={stage === "CRASH_TEST" ? onDispatchToMunicipality : undefined}
-            className="whitespace-nowrap rounded-full border border-white/20 bg-[#0e1218]/90 px-2.5 py-0.5 font-mono text-[8.5px] font-bold text-[#eae5da] shadow-xl backdrop-blur-md transition hover:border-[#d89b52]"
+            className="whitespace-nowrap rounded-full border border-white/20 bg-[#ffffff]/90 px-2.5 py-0.5 font-mono text-[8.5px] font-bold text-[#1b2559] shadow-xl backdrop-blur-md transition hover:border-[#2f4bd8]"
           >
             <span
               className="mr-1.5 inline-block h-1.5 w-1.5 rounded-full"
@@ -167,7 +167,7 @@ export const CivicNervousSystem: React.FC<Props> = ({
       {showSos &&
         citizenReports.slice(0, 4).map((rpt, i) => {
           const isCrit = rpt.severity === "CRITICAL";
-          const cardColor = isCrit ? "#c0392b" : "#d89b52";
+          const cardColor = isCrit ? "#e8503a" : "#2f4bd8";
           const yLift = 11.8 + (i % 2) * 5.2;
           const xStagger = i === 0 ? -4.5 : i === 1 ? 5.5 : (i % 2 === 0 ? -3.0 : 3.0);
           return (
@@ -188,16 +188,16 @@ export const CivicNervousSystem: React.FC<Props> = ({
                       e.stopPropagation();
                       onFocusCoords(rpt.x, rpt.z, rpt.resident_id);
                     }}
-                    className="whitespace-nowrap rounded border bg-[#111317]/95 px-2 py-1 text-left font-mono shadow-2xl transition hover:scale-105"
+                    className="whitespace-nowrap rounded border bg-[#ffffff]/95 px-2 py-1 text-left font-mono shadow-2xl transition hover:scale-105"
                     style={{ borderColor: cardColor, borderLeftWidth: 3 }}
                   >
-                    <div className="text-[8.5px] font-bold text-[#eae5da]">
+                    <div className="text-[8.5px] font-bold text-[#1b2559]">
                       <span style={{ color: cardColor }}>[!]</span> {rpt.resident_name.toUpperCase()} ({rpt.age})
                     </div>
-                    <div className="text-[7.5px] font-semibold" style={{ color: isCrit ? "#fca5a5" : "#f0be7d" }}>
+                    <div className="text-[7.5px] font-semibold" style={{ color: isCrit ? "#b8321f" : "#2a3fb8" }}>
                       {rpt.issue_tag}
                     </div>
-                    <div className="text-[7px] text-[#eae5da]/55">
+                    <div className="text-[7px] text-[#1b2559]/55">
                       ✓ {rpt.event_id} RECEIVED
                     </div>
                   </button>
@@ -208,7 +208,7 @@ export const CivicNervousSystem: React.FC<Props> = ({
               <SignalArc
                 from={[rpt.x, 3.0, rpt.z]}
                 to={[parentHub.x, 12.2, parentHub.z]}
-                color="#d89b52"
+                color="#2f4bd8"
                 apexY={23 + (i % 3) * 3.5}
                 speed={stage === "INVESTIGATING" ? 0.65 : 0.34}
                 phaseOffset={i * 0.24}
@@ -225,7 +225,7 @@ export const CivicNervousSystem: React.FC<Props> = ({
             key={wo.id}
             from={[parentHub.x, 12.2, parentHub.z]}
             to={[wo.x, 2.2, wo.z]}
-            color="#2a9d8f"
+            color="#1f9e7a"
             apexY={25 + i * 2.5}
             speed={0.45}
             phaseOffset={i * 0.3}
@@ -236,7 +236,7 @@ export const CivicNervousSystem: React.FC<Props> = ({
       {showConfirmations &&
         citizenConfirmations.slice(0, 3).map((cf, i) => {
           const ok = cf.status === "CONFIRMED";
-          const col = ok ? "#2a9d8f" : "#d89b52";
+          const col = ok ? "#1f9e7a" : "#2f4bd8";
           const yLift = 7.4 + i * 3.6;
           return (
             <group key={cf.resident_id}>
@@ -247,13 +247,13 @@ export const CivicNervousSystem: React.FC<Props> = ({
                 </mesh>
                 <Html position={[0, yLift + 0.8, 0]} center distanceFactor={76} zIndexRange={[16, 26]} style={{ pointerEvents: "none" }}>
                   <div
-                    className="whitespace-nowrap rounded border bg-[#111317]/95 px-2 py-1 font-mono shadow-xl"
+                    className="whitespace-nowrap rounded border bg-[#ffffff]/95 px-2 py-1 font-mono shadow-xl"
                     style={{ borderColor: col, borderLeftWidth: 3 }}
                   >
-                    <div className="text-[8.5px] font-bold" style={{ color: ok ? "#5eead4" : "#f0be7d" }}>
+                    <div className="text-[8.5px] font-bold" style={{ color: ok ? "#12795d" : "#2a3fb8" }}>
                       {ok ? "✓ CLEAR" : "⚠ STILL AFFECTED"} · {cf.resident_name.split(" ")[0].toUpperCase()}
                     </div>
-                    <div className="text-[7.5px] text-[#eae5da]/80">
+                    <div className="text-[7.5px] text-[#1b2559]/80">
                       {ok ? (cf.saved_min > 0.1 ? `Route restored · saved ${cf.saved_min.toFixed(1)} min` : "Direct route restored") : "Residual delay active"}
                     </div>
                   </div>
@@ -263,7 +263,7 @@ export const CivicNervousSystem: React.FC<Props> = ({
                 <SignalArc
                   from={[cf.x, 2.8, cf.z]}
                   to={[parentHub.x, 12.2, parentHub.z]}
-                  color="#5eead4"
+                  color="#12795d"
                   apexY={20 + i * 2}
                   speed={0.28}
                   phaseOffset={i * 0.35}

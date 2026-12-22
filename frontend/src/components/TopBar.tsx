@@ -41,19 +41,19 @@ export const TopBar: React.FC = () => {
   const runFastForward7Days = useCityStore((s) => s.runFastForward7Days);
 
   const selectCls =
-    "rounded-md border border-slate-700 bg-slate-800/90 px-1.5 py-1 text-[10.5px] text-slate-100 outline-none focus:border-teal-400";
+    "rounded-md border border-slate-700 bg-slate-800/90 px-1.5 py-1 text-[10.5px] text-slate-600 outline-none focus:border-teal-400";
   const btnCls = (active: boolean) =>
     `flex shrink-0 items-center gap-1 rounded-md border px-2 py-1 text-[10.5px] font-medium transition ${
       active
         ? "border-teal-400 bg-teal-700 text-white"
-        : "border-slate-700 bg-slate-800/90 text-slate-200 hover:border-teal-500/70"
+        : "border-slate-700 bg-slate-800/90 text-slate-600 hover:border-teal-500/70"
     }`;
 
   return (
     <header className="absolute left-2.5 right-2.5 top-2.5 z-30 flex items-center gap-1 overflow-x-auto whitespace-nowrap rounded-xl border border-slate-700/90 bg-slate-900/95 px-2.5 py-1.5 shadow-2xl backdrop-blur-md">
       <div className="mr-1 flex shrink-0 items-center gap-1.5">
         <span className="h-2.5 w-2.5 rounded-full bg-teal-400 shadow-[0_0_8px_#2dd4bf]" />
-        <span className="text-[11.5px] font-extrabold tracking-wide text-teal-300">
+        <span className="text-[11.5px] font-extrabold tracking-wide text-teal-700">
           LIVING CITY
         </span>
       </div>
@@ -63,7 +63,7 @@ export const TopBar: React.FC = () => {
         className="flex shrink-0 items-center gap-1 rounded-md border border-slate-700 bg-slate-950/70 px-1.5 py-1 font-mono text-[9.5px]"
         title="Active LangGraph LLM tier"
       >
-        <Activity className={`h-3 w-3 ${health && !health.fallback_mode ? "text-emerald-400" : "text-amber-400"}`} />
+        <Activity className={`h-3 w-3 ${health && !health.fallback_mode ? "text-emerald-700" : "text-amber-700"}`} />
         {health ? health.llm_provider.split(":")[0] : "..."}
       </span>
 
@@ -155,7 +155,7 @@ export const TopBar: React.FC = () => {
       <button
         disabled={busy}
         onClick={() => triggerJudgeFault("drainage_flood")}
-        className="flex shrink-0 items-center gap-1 rounded-md border border-sky-500/70 bg-sky-950/80 px-2 py-1 text-[10.5px] font-bold text-sky-200 hover:bg-sky-800 disabled:opacity-50"
+        className="flex shrink-0 items-center gap-1 rounded-md border border-sky-500/70 bg-sky-950/80 px-2 py-1 text-[10.5px] font-bold text-sky-700 hover:bg-sky-800 disabled:opacity-50"
         title="Trigger real monsoon drainage overflow on low-lying Behala lanes"
       >
         <Droplets className="h-3 w-3" /> Flood
@@ -163,7 +163,7 @@ export const TopBar: React.FC = () => {
       <button
         disabled={busy}
         onClick={() => triggerJudgeFault("traffic_gridlock")}
-        className="flex shrink-0 items-center gap-1 rounded-md border border-amber-500/70 bg-amber-950/80 px-2 py-1 text-[10.5px] font-bold text-amber-200 hover:bg-amber-800 disabled:opacity-50"
+        className="flex shrink-0 items-center gap-1 rounded-md border border-amber-500/70 bg-amber-950/80 px-2 py-1 text-[10.5px] font-bold text-amber-700 hover:bg-amber-800 disabled:opacity-50"
         title="Trigger real evening gridlock + parent-child pickup cascade"
       >
         <TrafficCone className="h-3 w-3" /> Gridlock
@@ -171,7 +171,7 @@ export const TopBar: React.FC = () => {
       <button
         disabled={busy}
         onClick={() => triggerJudgeFault("hospital_disconnect")}
-        className="flex shrink-0 items-center gap-1 rounded-md border border-red-500/70 bg-red-950/80 px-2 py-1 text-[10.5px] font-bold text-red-200 hover:bg-red-800 disabled:opacity-50"
+        className="flex shrink-0 items-center gap-1 rounded-md border border-red-500/70 bg-red-950/80 px-2 py-1 text-[10.5px] font-bold text-red-700 hover:bg-red-800 disabled:opacity-50"
         title="Trigger night UPHC lockout disconnecting elderly/maternal zone"
       >
         <Hospital className="h-3 w-3" /> No Hosp

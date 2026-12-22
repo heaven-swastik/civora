@@ -10,6 +10,7 @@ from app.api.judge_events import router as judge_router
 from app.api.masterplan import router as masterplan_router
 from app.api.resident_life import router as life_router
 from app.api.residents import router as residents_router
+from app.living.api import router as living_router
 from app.api.routes import router
 from app.config import settings
 from app.db.database import init_db
@@ -55,3 +56,5 @@ app.include_router(demo_ml_router)
 @app.get("/favicon.ico", include_in_schema=False)
 def favicon():
     return Response(status_code=204)
+
+app.include_router(living_router)

@@ -1,3 +1,4 @@
+@import url("https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=DM+Sans:wght@400;500;700;800&display=swap");
 @import "maplibre-gl/dist/maplibre-gl.css";
 @tailwind base;
 @tailwind components;
@@ -9,15 +10,18 @@ html, body, #root { height: 100%; width: 100%; margin: 0; overflow: hidden; }
 /* Subtle dark scrollbars for side drawers */
 ::-webkit-scrollbar { width: 6px; height: 6px; }
 ::-webkit-scrollbar-track { background: transparent; }
-::-webkit-scrollbar-thumb { background: #334155; border-radius: 999px; }
-::-webkit-scrollbar-thumb:hover { background: #475569; }
+::-webkit-scrollbar-thumb { background: #c3cdf0; border-radius: 999px; }
+::-webkit-scrollbar-thumb:hover { background: #8d99c4; }
 
 .maplibregl-popup-content {
-  background: #0f172a !important;
-  color: #f8fafc !important;
-  border: 1px solid #334155;
+  background: #ffffff !important;
+  color: #1b2559 !important;
+  border: 1px solid #d9e0f7;
   border-radius: 8px !important;
   padding: 8px 10px !important;
   font-size: 12px;
 }
-.maplibregl-popup-tip { border-top-color: #0f172a !important; }
+.maplibregl-popup-tip { border-top-color: #ffffff !important; }
+body { background:#f3f6fb; color:#1b2559; }
+h1,h2,h3 { font-family:"Bricolage Grotesque","DM Sans",sans-serif; letter-spacing:-.02em; }
+:focus-visible { outline:3px solid #f4a62a; outline-offset:2px; }
