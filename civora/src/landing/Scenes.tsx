@@ -1,7 +1,7 @@
 import { AnimatePresence, motion } from 'framer-motion';
 import { Link } from 'react-router-dom';
 import { AGENTS } from '../sim/data';
-import { isVerified, useSim } from '../sim/store';
+import { useSim } from '../sim/store';
 import { focusedAgent, useStory } from '../shared/story';
 import { Card, Heading, Panel } from './Panel';
 import CtaButton from './CtaButton';
@@ -11,7 +11,7 @@ const between = (a: number, b: number) => (s: number) => s >= a && s < b;
 
 export default function Scenes({ onAgent, onEnter }: { onAgent: (index: number) => void; onEnter: () => void }) {
   const { issue, reports, actions } = useSim();
-  const verified = isVerified({ issue, reports, actions });
+  const verified = false;
   const depth = issue.depth.toFixed(2);
   const agent = AGENTS[useStory((s) => focusedAgent(s - 3))];
   const explore = useStory((s) => (s < 5.02 || s >= 5.9 ? 0 : s > 5.68 ? 4 : s > 5.56 ? 3 : s > 5.42 ? 2 : 1));
@@ -57,7 +57,7 @@ export default function Scenes({ onAgent, onEnter }: { onAgent: (index: number) 
                   <h3 className="font-brand text-[clamp(34px,4.6vw,72px)] font-medium leading-[1.05] tracking-[-0.04em]">{agent.name}</h3>
                   <dl className="glass mt-3 grid grid-cols-[96px_1fr] gap-x-3 gap-y-1 border-l-[3px] p-4 text-xs" style={{ borderLeftColor: agent.shirt }}>
                     <dt className="text-mist">Role</dt><dd>Citizen agent: observes, decides, reports</dd>
-                    <dt className="text-mist">In this run</dt><dd>{agent.seen}</dd>
+                    <dt className="text-mist">Story example</dt><dd>{agent.seen}</dd>
                     <dt className="text-mist">Personality*</dt><dd>{agent.persona}</dd>
                     <dt className="text-mist">Routine*</dt><dd>{agent.routine}</dd>
                     <dd className="col-span-2 mt-1 text-mist">*Sample profile text until your agent config is connected.</dd>
@@ -113,7 +113,7 @@ export default function Scenes({ onAgent, onEnter }: { onAgent: (index: number) 
       <Panel show={useStory(between(6.02, 6.92))}>
         <Heading kicker="Report transmission">Signals travel up.</Heading>
         {reports.map((r, i) => (
-          <Card key={i} tag="Report received" tone="alert" title={`${r.agent} · ${r.action}`}>“{r.text}” Location {issue.location}, depth {depth} m. {r.meta}</Card>
+          <Card key={i} tag="Illustrative report" tone="alert" title={`${r.agent} · ${r.action}`}>“{r.text}” Location {issue.location}, depth {depth} m.</Card>
         ))}
       </Panel>
 

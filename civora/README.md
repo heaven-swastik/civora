@@ -1,48 +1,53 @@
 # CIVORA
 
-Cinematic landing page and starter dashboard for a living city run by autonomous agents.
-React 18 · TypeScript · Vite · Tailwind CSS · React Three Fiber · GSAP ScrollTrigger · Framer Motion · Lenis.
+Civora is a cinematic landing page and a connected urban simulation workspace. The workspace uses the repository’s FastAPI backend and its local Ollama agent workflow.
 
-## Run
+## Run locally
 
-    npm install
-    npm run dev
+From the repository root, start the backend.
 
-Needs Node 18 or newer. `npm run build` type-checks and builds.
+```powershell
+Set-Location backend
+.\.venv\Scripts\python.exe -m uvicorn app.main:app --host 127.0.0.1 --port 8322
+```
 
-## Status
+In a second terminal, start the frontend.
 
-This code has not been installed or run. Only its syntax and local imports were checked.
-The first `npm run build` is the first full type check.
+```powershell
+Set-Location civora
+$env:CIVORA_API_URL = "http://127.0.0.1:8322"
+& .\node_modules\.bin\vite.cmd --host 127.0.0.1 --port 5380
+```
 
-## Layout
+Open http://127.0.0.1:5380/ or http://127.0.0.1:5380/dashboard.
 
-    src/landing/    the landing page: scroll, title, scene panels, CTA button
-    src/dashboard/  starter dashboard (the CTA opens /dashboard)
-    src/three/      city, agents, clouds, Parent AI, camera
-    src/sim/        data, types, event store
-    src/shared/     story position, math, sound
+The backend reads Ollama configuration from `backend/.env`. Live mode requires the configured model to be installed and the service running. The verified configuration used `qwen2.5:1.5b` on port 11434. Set `OLLAMA_BASE_URL` and `OLLAMA_MODEL` for your own service. The explicit demo mode uses deterministic policies.
 
-## Connecting your simulation
+If dependencies are missing, install the backend requirements in a virtual environment and run `npm install` in this directory.
 
-Call `emit()` from `src/sim/store.ts` when your orchestrator sends something.
-In the browser console you can try:
+## Verify
 
-    civora.emit({ type: 'intervention_verified', index: 0 })
+```powershell
+Set-Location backend
+.\.venv\Scripts\python.exe -m pytest -q
+```
 
-Events: agent_detected_issue, report_submitted, parent_ai_decision,
-intervention_assigned, intervention_completed, intervention_verified.
+```powershell
+Set-Location civora
+npm run build
+```
 
-## Design
+The Vite development and preview servers proxy `/api` to the backend. A deployed static build needs an equivalent reverse proxy, including support for server-sent events.
 
-Unbounded for headings, Outfit for text, JetBrains Mono for data. The CIVORA wordmark is drawn
-as SVG paths. Drag turns the city; tapping a resident makes them jump.
+## Documentation
 
-## What is sample data
+- [User guide](../docs/CIVORA_USER_GUIDE.md)
+- [Hackathon presentation](../docs/CIVORA_HACKATHON_PPT_CONTENT.md)
+- [Live verification](../docs/CIVORA_LIVE_VERIFICATION.json)
+- [Live revision](../docs/CIVORA_LIVE_REVISION.json)
 
-Agent personalities and routines, and the three interventions. The flood reading, the one
-report and the agent names come from screenshots of the existing UI.
+## Architecture
 
-## Deploying
+The landing scene is a labeled visual story. The workspace loads actual masterplan snapshots, agent decisions, review outcomes and run records through FastAPI. The agent workflow uses local model inference with structured outputs, SQLite persistence and resumable event streaming.
 
-The app uses browser routes, so configure your host to serve index.html for /dashboard.
+The city’s water model and route network are conceptual. Character route animation is illustrative. Cost rates are assumptions and require local validation. The application does not train model weights.

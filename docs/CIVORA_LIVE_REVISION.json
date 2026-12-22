@@ -1,0 +1,1521 @@
+{
+  "id": "0aadd61a-ca13-4467-8855-b3d0415c5cb6",
+  "created": 1797970292.4783785,
+  "status": "revision_requested",
+  "request": {
+    "weather": "monsoon",
+    "time_of_day": "evening",
+    "mode": "live",
+    "challenge": false,
+    "seed": 42,
+    "budget_inr": 5000000,
+    "revision_of": "5b6bfcdd-ad2a-41a7-8ae9-da4fd131de83"
+  },
+  "events": [
+    {
+      "seq": 1,
+      "time": 1797970292.4829125,
+      "kind": "run_start",
+      "message": "Investigation started",
+      "data": {}
+    },
+    {
+      "seq": 2,
+      "time": 1797970292.4974244,
+      "kind": "simulation",
+      "message": "Baseline simulation complete",
+      "data": {
+        "metrics": {
+          "incident_count": 9,
+          "peak_water_depth_m": 0.292,
+          "flooded_junctions": 1,
+          "rerouted_residents": 8,
+          "cut_off_residents": 0,
+          "total_delay_min": 50.0,
+          "clinic_open": false,
+          "road_005_width_m": 3.0,
+          "road_005_amb_ok": false
+        }
+      }
+    },
+    {
+      "seq": 3,
+      "time": 1797970292.5046499,
+      "kind": "agent_start",
+      "message": "R-009 is evaluating",
+      "data": {
+        "agent": "R-009"
+      }
+    },
+    {
+      "seq": 4,
+      "time": 1797970297.8031058,
+      "kind": "agent_decision",
+      "message": "R-009 completed",
+      "data": {
+        "agent": "R-009",
+        "role": "resident",
+        "action": "report",
+        "summary": "Critical trip disruption",
+        "evidence_ids": [
+          "INC_005"
+        ],
+        "uncertainty": "Immediate action required",
+        "components": [
+          "water_depth_m",
+          "delay_min"
+        ],
+        "provider": "ollama",
+        "model": "qwen2.5:1.5b",
+        "latency_ms": 5292,
+        "output_tokens": 52,
+        "memory_reads": 0
+      }
+    },
+    {
+      "seq": 5,
+      "time": 1797970297.8135643,
+      "kind": "agent_start",
+      "message": "R-010 is evaluating",
+      "data": {
+        "agent": "R-010"
+      }
+    },
+    {
+      "seq": 6,
+      "time": 1797970303.5731642,
+      "kind": "agent_decision",
+      "message": "R-010 completed",
+      "data": {
+        "agent": "R-010",
+        "role": "resident",
+        "action": "report",
+        "summary": "Road width too narrow",
+        "evidence_ids": [
+          "INC_009"
+        ],
+        "uncertainty": "Ambulance clearance not possible",
+        "components": [
+          "road width",
+          "ambulance clearance",
+          "critical situation"
+        ],
+        "provider": "ollama",
+        "model": "qwen2.5:1.5b",
+        "latency_ms": 5749,
+        "output_tokens": 59,
+        "memory_reads": 0
+      }
+    },
+    {
+      "seq": 7,
+      "time": 1797970303.5999892,
+      "kind": "agent_start",
+      "message": "R-010 is evaluating",
+      "data": {
+        "agent": "R-010"
+      }
+    },
+    {
+      "seq": 8,
+      "time": 1797970308.5173967,
+      "kind": "agent_decision",
+      "message": "R-010 completed",
+      "data": {
+        "agent": "R-010",
+        "role": "resident",
+        "action": "report",
+        "summary": "Critical disruption",
+        "evidence_ids": [
+          "INC_006"
+        ],
+        "uncertainty": "Deferral not warranted due to critical nature",
+        "components": [
+          "water_depth_m",
+          "delay_min"
+        ],
+        "provider": "ollama",
+        "model": "qwen2.5:1.5b",
+        "latency_ms": 4898,
+        "output_tokens": 56,
+        "memory_reads": 0
+      }
+    },
+    {
+      "seq": 9,
+      "time": 1797970308.5332868,
+      "kind": "agent_start",
+      "message": "mobility_tool is evaluating",
+      "data": {
+        "agent": "mobility_tool"
+      }
+    },
+    {
+      "seq": 10,
+      "time": 1797970318.526354,
+      "kind": "agent_decision",
+      "message": "mobility_tool completed",
+      "data": {
+        "agent": "mobility_tool",
+        "role": "mobility",
+        "action": "inspect_routes",
+        "summary": "Pedestrian and emergency access issues identified.",
+        "evidence_ids": [
+          "INC_005",
+          "INC_009",
+          "INC_006"
+        ],
+        "uncertainty": "Routes delayed, but not completely cutoff.",
+        "components": [
+          "water_depth_m",
+          "delay_min",
+          "road width",
+          "ambulance clearance",
+          "critical situation"
+        ],
+        "provider": "ollama",
+        "model": "qwen2.5:1.5b",
+        "latency_ms": 9977,
+        "output_tokens": 92,
+        "memory_reads": 0
+      }
+    },
+    {
+      "seq": 11,
+      "time": 1797970318.53632,
+      "kind": "tool_result",
+      "message": "mobility retrieved inspect_routes",
+      "data": {
+        "observations": {
+          "INC_005": {
+            "type": "PEDESTRIAN_ACCESS_FAILURE",
+            "severity": "CRITICAL",
+            "resident_id": "R-009",
+            "resident_name": "Kamala Devi",
+            "node_id": "JUNCTION_002",
+            "water_depth_m": 0.292,
+            "delay_min": 17.1,
+            "headline": "Kamala Devi blocked at School Crossing (Low Saucer Pocket) — WATER_DEPTH (0.29m >= 0.10m limit)"
+          },
+          "INC_002": {
+            "type": "PEDESTRIAN_ACCESS_FAILURE",
+            "severity": "CRITICAL",
+            "resident_id": "R-003",
+            "resident_name": "Bimal Roy",
+            "node_id": "JUNCTION_002",
+            "water_depth_m": 0.292,
+            "delay_min": 16.0,
+            "headline": "Bimal Roy blocked at School Crossing (Low Saucer Pocket) — WATER_DEPTH (0.29m >= 0.10m limit)"
+          },
+          "INC_009": {
+            "type": "AMBULANCE_WIDTH_BOTTLENECK",
+            "severity": "CRITICAL",
+            "resident_id": "R-010",
+            "resident_name": "Vikram Mitra",
+            "node_id": "N_EAST_M",
+            "water_depth_m": 0.04,
+            "delay_min": 4.2,
+            "headline": "ROAD_005 too narrow (3.0m < 3.2m) — ambulance forced via central core"
+          },
+          "INC_006": {
+            "type": "EMERGENCY_ACCESS_FAILURE",
+            "severity": "CRITICAL",
+            "resident_id": "R-010",
+            "resident_name": "Vikram Mitra",
+            "node_id": "JUNCTION_002",
+            "water_depth_m": 0.292,
+            "delay_min": 0.0,
+            "headline": "Vikram Mitra blocked at School Crossing (Low Saucer Pocket) — WATER_DEPTH (0.29m >= 0.20m limit)"
+          },
+          "INC_001": {
+            "type": "PEDESTRIAN_ACCESS_FAILURE",
+            "severity": "HIGH",
+            "resident_id": "R-002",
+            "resident_name": "Priya Sen",
+            "node_id": "JUNCTION_002",
+            "water_depth_m": 0.292,
+            "delay_min": 0.8,
+            "headline": "Priya Sen blocked at School Crossing (Low Saucer Pocket) — WATER_DEPTH (0.29m >= 0.10m limit)"
+          },
+          "INC_008": {
+            "type": "PEDESTRIAN_ACCESS_FAILURE",
+            "severity": "HIGH",
+            "resident_id": "R-016",
+            "resident_name": "Sana Khatun",
+            "node_id": "JUNCTION_002",
+            "water_depth_m": 0.292,
+            "delay_min": 0.1,
+            "headline": "Sana Khatun blocked at School Crossing (Low Saucer Pocket) — WATER_DEPTH (0.29m >= 0.10m limit)"
+          },
+          "INC_003": {
+            "type": "PEDESTRIAN_ACCESS_FAILURE",
+            "severity": "HIGH",
+            "resident_id": "R-007",
+            "resident_name": "Meera Ghosh",
+            "node_id": "JUNCTION_002",
+            "water_depth_m": 0.292,
+            "delay_min": 0.0,
+            "headline": "Meera Ghosh blocked at School Crossing (Low Saucer Pocket) — WATER_DEPTH (0.29m >= 0.10m limit)"
+          },
+          "INC_007": {
+            "type": "PEDESTRIAN_ACCESS_FAILURE",
+            "severity": "HIGH",
+            "resident_id": "R-011",
+            "resident_name": "Tapan Paul",
+            "node_id": "JUNCTION_002",
+            "water_depth_m": 0.292,
+            "delay_min": 0.0,
+            "headline": "Tapan Paul blocked at School Crossing (Low Saucer Pocket) — WATER_DEPTH (0.29m >= 0.10m limit)"
+          },
+          "INC_004": {
+            "type": "CLINIC_CLOSURE_CUTOFF",
+            "severity": "HIGH",
+            "resident_id": "R-008",
+            "resident_name": "Dr. Amit Bose",
+            "node_id": "N_WEST_N",
+            "water_depth_m": 0.0,
+            "delay_min": 16.0,
+            "headline": "Dr. Amit Bose rerouted to Vidyasagar (+16.0 min) — Chabi Annex closed at 17:45"
+          }
+        }
+      }
+    },
+    {
+      "seq": 12,
+      "time": 1797970318.544499,
+      "kind": "agent_start",
+      "message": "mobility is evaluating",
+      "data": {
+        "agent": "mobility"
+      }
+    },
+    {
+      "seq": 13,
+      "time": 1797970327.7961771,
+      "kind": "agent_decision",
+      "message": "mobility completed",
+      "data": {
+        "agent": "mobility",
+        "role": "mobility",
+        "action": "investigate",
+        "summary": "Critical pedestrian and emergency access issues identified.",
+        "evidence_ids": [
+          "INC_005",
+          "INC_002",
+          "INC_009"
+        ],
+        "uncertainty": "Immediate action required",
+        "components": [
+          "water depth",
+          "route delay",
+          "road width",
+          "ambulance clearance"
+        ],
+        "provider": "ollama",
+        "model": "qwen2.5:1.5b",
+        "latency_ms": 9242,
+        "output_tokens": 82,
+        "memory_reads": 0
+      }
+    },
+    {
+      "seq": 14,
+      "time": 1797970327.8060062,
+      "kind": "agent_start",
+      "message": "environment_tool is evaluating",
+      "data": {
+        "agent": "environment_tool"
+      }
+    },
+    {
+      "seq": 15,
+      "time": 1797970337.4755304,
+      "kind": "agent_decision",
+      "message": "environment_tool completed",
+      "data": {
+        "agent": "environment_tool",
+        "role": "environment",
+        "action": "inspect_depths",
+        "summary": "Water accumulation observed at 1.5m depth, causing critical disruption.",
+        "evidence_ids": [
+          "INC_005",
+          "INC_006",
+          "INC_007"
+        ],
+        "uncertainty": "Depth of 1.5m may indicate potential flooding risk.",
+        "components": [
+          "water_depth_m",
+          "delay_min",
+          "critical situation"
+        ],
+        "provider": "ollama",
+        "model": "qwen2.5:1.5b",
+        "latency_ms": 9657,
+        "output_tokens": 95,
+        "memory_reads": 0
+      }
+    },
+    {
+      "seq": 16,
+      "time": 1797970337.4840431,
+      "kind": "tool_result",
+      "message": "environment retrieved inspect_depths",
+      "data": {
+        "observations": {
+          "DRAIN_001": {
+            "name": "West Market Drain",
+            "water_depth_m": 0.0,
+            "outflow_m3_per_min": 11.5,
+            "ped_threshold_m": 0.1
+          },
+          "DRAIN_002": {
+            "name": "East Clinic Lane Drain",
+            "water_depth_m": 0.04,
+            "outflow_m3_per_min": 8.0,
+            "ped_threshold_m": 0.1
+          },
+          "DRAIN_003": {
+            "name": "North School Courtyard Drain",
+            "water_depth_m": 0.0,
+            "outflow_m3_per_min": 11.0,
+            "ped_threshold_m": 0.1
+          },
+          "DRAIN_004": {
+            "name": "School Crossing Saucer Drain (CRITICAL FLAW)",
+            "water_depth_m": 0.292,
+            "outflow_m3_per_min": 9.8,
+            "ped_threshold_m": 0.1
+          }
+        }
+      }
+    },
+    {
+      "seq": 17,
+      "time": 1797970337.4923763,
+      "kind": "agent_start",
+      "message": "environment is evaluating",
+      "data": {
+        "agent": "environment"
+      }
+    },
+    {
+      "seq": 18,
+      "time": 1797970346.6867113,
+      "kind": "agent_decision",
+      "message": "environment completed",
+      "data": {
+        "agent": "environment",
+        "role": "environment",
+        "action": "investigate",
+        "summary": "Water accumulation observed in critical drains, with varying depths and outflows.",
+        "evidence_ids": [
+          "DRAIN_001",
+          "DRAIN_002",
+          "DRAIN_003"
+        ],
+        "uncertainty": "Depth varies, but all drains exceed threshold.",
+        "components": [
+          "water_depth_m",
+          "outflow_m3_per_min",
+          "ped_threshold_m"
+        ],
+        "provider": "ollama",
+        "model": "qwen2.5:1.5b",
+        "latency_ms": 9172,
+        "output_tokens": 97,
+        "memory_reads": 0
+      }
+    },
+    {
+      "seq": 19,
+      "time": 1797970346.696883,
+      "kind": "agent_start",
+      "message": "equity_tool is evaluating",
+      "data": {
+        "agent": "equity_tool"
+      }
+    },
+    {
+      "seq": 20,
+      "time": 1797970357.401249,
+      "kind": "agent_decision",
+      "message": "equity_tool completed",
+      "data": {
+        "agent": "equity_tool",
+        "role": "equity",
+        "action": "inspect_vulnerable_trips",
+        "summary": "Assess trip disruptions",
+        "evidence_ids": [
+          "INC_005",
+          "INC_009",
+          "INC_006"
+        ],
+        "uncertainty": "Immediate action required",
+        "components": [
+          "water_depth_m",
+          "delay_min",
+          "road width",
+          "critical situation"
+        ],
+        "provider": "ollama",
+        "model": "qwen2.5:1.5b",
+        "latency_ms": 10695,
+        "output_tokens": 78,
+        "memory_reads": 0
+      }
+    },
+    {
+      "seq": 21,
+      "time": 1797970357.4108326,
+      "kind": "tool_result",
+      "message": "equity retrieved inspect_vulnerable_trips",
+      "data": {
+        "observations": {
+          "INC_005": {
+            "type": "PEDESTRIAN_ACCESS_FAILURE",
+            "severity": "CRITICAL",
+            "resident_id": "R-009",
+            "resident_name": "Kamala Devi",
+            "node_id": "JUNCTION_002",
+            "water_depth_m": 0.292,
+            "delay_min": 17.1,
+            "headline": "Kamala Devi blocked at School Crossing (Low Saucer Pocket) — WATER_DEPTH (0.29m >= 0.10m limit)"
+          },
+          "INC_002": {
+            "type": "PEDESTRIAN_ACCESS_FAILURE",
+            "severity": "CRITICAL",
+            "resident_id": "R-003",
+            "resident_name": "Bimal Roy",
+            "node_id": "JUNCTION_002",
+            "water_depth_m": 0.292,
+            "delay_min": 16.0,
+            "headline": "Bimal Roy blocked at School Crossing (Low Saucer Pocket) — WATER_DEPTH (0.29m >= 0.10m limit)"
+          },
+          "INC_009": {
+            "type": "AMBULANCE_WIDTH_BOTTLENECK",
+            "severity": "CRITICAL",
+            "resident_id": "R-010",
+            "resident_name": "Vikram Mitra",
+            "node_id": "N_EAST_M",
+            "water_depth_m": 0.04,
+            "delay_min": 4.2,
+            "headline": "ROAD_005 too narrow (3.0m < 3.2m) — ambulance forced via central core"
+          },
+          "INC_006": {
+            "type": "EMERGENCY_ACCESS_FAILURE",
+            "severity": "CRITICAL",
+            "resident_id": "R-010",
+            "resident_name": "Vikram Mitra",
+            "node_id": "JUNCTION_002",
+            "water_depth_m": 0.292,
+            "delay_min": 0.0,
+            "headline": "Vikram Mitra blocked at School Crossing (Low Saucer Pocket) — WATER_DEPTH (0.29m >= 0.20m limit)"
+          }
+        }
+      }
+    },
+    {
+      "seq": 22,
+      "time": 1797970357.4205961,
+      "kind": "agent_start",
+      "message": "equity is evaluating",
+      "data": {
+        "agent": "equity"
+      }
+    },
+    {
+      "seq": 23,
+      "time": 1797970366.709153,
+      "kind": "agent_decision",
+      "message": "equity completed",
+      "data": {
+        "agent": "equity",
+        "role": "equity",
+        "action": "investigate",
+        "summary": "Critical disruptions affecting residents with limited mobility and access to health services.",
+        "evidence_ids": [
+          "INC_005",
+          "INC_002",
+          "INC_009"
+        ],
+        "uncertainty": "Residents report critical disruptions, including water depth issues and ambulance width bottlenecks.",
+        "components": [
+          "water depth",
+          "road width",
+          "ambulance clearance",
+          "critical situation"
+        ],
+        "provider": "ollama",
+        "model": "qwen2.5:1.5b",
+        "latency_ms": 9279,
+        "output_tokens": 100,
+        "memory_reads": 0
+      }
+    },
+    {
+      "seq": 24,
+      "time": 1797970366.7203255,
+      "kind": "agent_start",
+      "message": "parent_brief is evaluating",
+      "data": {
+        "agent": "parent_brief"
+      }
+    },
+    {
+      "seq": 25,
+      "time": 1797970395.8948112,
+      "kind": "agent_decision",
+      "message": "parent_brief completed",
+      "data": {
+        "agent": "parent_brief",
+        "role": "parent",
+        "action": "drainage",
+        "summary": "Address water accumulation and drain capacity issues.",
+        "evidence_ids": [
+          "DRAIN_001",
+          "DRAIN_002",
+          "DRAIN_003"
+        ],
+        "uncertainty": "Depth varies, but all drains exceed threshold.",
+        "components": [
+          "water_depth_m",
+          "outflow_m3_per_min",
+          "ped_threshold_m"
+        ],
+        "provider": "ollama",
+        "model": "qwen2.5:1.5b",
+        "latency_ms": 29164,
+        "output_tokens": 86,
+        "memory_reads": 0
+      }
+    },
+    {
+      "seq": 26,
+      "time": 1797970395.9045837,
+      "kind": "agent_start",
+      "message": "engineering is evaluating",
+      "data": {
+        "agent": "engineering"
+      }
+    },
+    {
+      "seq": 27,
+      "time": 1797970416.8237557,
+      "kind": "agent_decision",
+      "message": "engineering completed",
+      "data": {
+        "agent": "engineering",
+        "role": "engineer",
+        "action": "opt_b1_tactical",
+        "summary": "Address water accumulation and drainage capacity issues.",
+        "evidence_ids": [
+          "DRAIN_001",
+          "DRAIN_002",
+          "DRAIN_003"
+        ],
+        "uncertainty": "Depth varies, but all drains exceed threshold.",
+        "components": [
+          "drain_upgrade",
+          "raised_crossing",
+          "clinic_lane",
+          "clinic_24h"
+        ],
+        "provider": "ollama",
+        "model": "qwen2.5:1.5b",
+        "latency_ms": 20910,
+        "output_tokens": 97,
+        "memory_reads": 0
+      }
+    },
+    {
+      "seq": 28,
+      "time": 1797970416.8813999,
+      "kind": "experiment",
+      "message": "Three design packages tested under matched conditions",
+      "data": {
+        "selected": "opt_b1_tactical",
+        "comparison": {
+          "baseline": {
+            "incident_count": 9,
+            "peak_water_depth_m": 0.292,
+            "flooded_junctions": 1,
+            "rerouted_residents": 8,
+            "cut_off_residents": 0,
+            "total_delay_min": 50.0,
+            "clinic_open": false,
+            "road_005_width_m": 3.0,
+            "road_005_amb_ok": false
+          },
+          "chosen": {
+            "incident_count": 4,
+            "peak_water_depth_m": 0.133,
+            "flooded_junctions": 1,
+            "rerouted_residents": 4,
+            "cut_off_residents": 0,
+            "total_delay_min": 0.8,
+            "clinic_open": true,
+            "road_005_width_m": 3.6,
+            "road_005_amb_ok": true
+          }
+        }
+      }
+    },
+    {
+      "seq": 29,
+      "time": 1797970416.8897002,
+      "kind": "agent_start",
+      "message": "independent_audit is evaluating",
+      "data": {
+        "agent": "independent_audit"
+      }
+    },
+    {
+      "seq": 30,
+      "time": 1797970428.0372355,
+      "kind": "agent_decision",
+      "message": "independent_audit completed",
+      "data": {
+        "agent": "independent_audit",
+        "role": "auditor",
+        "action": "revise",
+        "summary": "The chosen option has lower incident count, peak water depth, flooded junctions, rerouted residents, and total delay compared to the baseline, but higher clinic delay and reduced R",
+        "evidence_ids": [
+          "SIM_CHOSEN",
+          "SIM_EXTREME",
+          "SIM_BASELINE"
+        ],
+        "uncertainty": "The chosen option has lower incident count, peak water depth, flooded junctions, rerouted residents, and total delay, as",
+        "components": [],
+        "provider": "ollama",
+        "model": "qwen2.5:1.5b",
+        "latency_ms": 11140,
+        "output_tokens": 101,
+        "memory_reads": 0
+      }
+    },
+    {
+      "seq": 31,
+      "time": 1797970428.0432382,
+      "kind": "agent_start",
+      "message": "parent_recommendation is evaluating",
+      "data": {
+        "agent": "parent_recommendation"
+      }
+    },
+    {
+      "seq": 32,
+      "time": 1797970499.4529912,
+      "kind": "agent_decision",
+      "message": "parent_recommendation completed",
+      "data": {
+        "agent": "parent_recommendation",
+        "role": "planner",
+        "action": "revise",
+        "summary": "Review cost evidence and remaining risks before approval.",
+        "evidence_ids": [
+          "SIM_BASELINE",
+          "SIM_CHOSEN",
+          "SIM_EXTREME"
+        ],
+        "uncertainty": "The chosen option has lower incident count, peak water depth, flooded junctions, rerouted residents, and total delay, as",
+        "components": [
+          "drainage",
+          "water management",
+          "residential safety",
+          "healthcare operations"
+        ],
+        "provider": "ollama",
+        "model": "qwen2.5:1.5b",
+        "latency_ms": 71402,
+        "output_tokens": 102,
+        "memory_reads": 0
+      }
+    },
+    {
+      "seq": 33,
+      "time": 1797970499.4611497,
+      "kind": "complete",
+      "message": "Investigation ready for human review",
+      "data": {}
+    },
+    {
+      "seq": 34,
+      "time": 1797970522.7900171,
+      "kind": "human_review",
+      "message": "Human review recorded",
+      "data": {
+        "decision": "request_revision",
+        "note": "Audit narrative says fewer flooded junctions, but both measurements are 1. Budget arithmetic passes independently. Review remaining risk."
+      }
+    }
+  ],
+  "result": {
+    "trace": [
+      {
+        "agent": "R-009",
+        "role": "resident",
+        "action": "report",
+        "summary": "Critical trip disruption",
+        "evidence_ids": [
+          "INC_005"
+        ],
+        "uncertainty": "Immediate action required",
+        "components": [
+          "water_depth_m",
+          "delay_min"
+        ],
+        "provider": "ollama",
+        "model": "qwen2.5:1.5b",
+        "latency_ms": 5292,
+        "output_tokens": 52,
+        "memory_reads": 0
+      },
+      {
+        "agent": "R-010",
+        "role": "resident",
+        "action": "report",
+        "summary": "Road width too narrow",
+        "evidence_ids": [
+          "INC_009"
+        ],
+        "uncertainty": "Ambulance clearance not possible",
+        "components": [
+          "road width",
+          "ambulance clearance",
+          "critical situation"
+        ],
+        "provider": "ollama",
+        "model": "qwen2.5:1.5b",
+        "latency_ms": 5749,
+        "output_tokens": 59,
+        "memory_reads": 0
+      },
+      {
+        "agent": "R-010",
+        "role": "resident",
+        "action": "report",
+        "summary": "Critical disruption",
+        "evidence_ids": [
+          "INC_006"
+        ],
+        "uncertainty": "Deferral not warranted due to critical nature",
+        "components": [
+          "water_depth_m",
+          "delay_min"
+        ],
+        "provider": "ollama",
+        "model": "qwen2.5:1.5b",
+        "latency_ms": 4898,
+        "output_tokens": 56,
+        "memory_reads": 0
+      },
+      {
+        "agent": "mobility_tool",
+        "role": "mobility",
+        "action": "inspect_routes",
+        "summary": "Pedestrian and emergency access issues identified.",
+        "evidence_ids": [
+          "INC_005",
+          "INC_009",
+          "INC_006"
+        ],
+        "uncertainty": "Routes delayed, but not completely cutoff.",
+        "components": [
+          "water_depth_m",
+          "delay_min",
+          "road width",
+          "ambulance clearance",
+          "critical situation"
+        ],
+        "provider": "ollama",
+        "model": "qwen2.5:1.5b",
+        "latency_ms": 9977,
+        "output_tokens": 92,
+        "memory_reads": 0
+      },
+      {
+        "agent": "mobility",
+        "role": "mobility",
+        "action": "investigate",
+        "summary": "Critical pedestrian and emergency access issues identified.",
+        "evidence_ids": [
+          "INC_005",
+          "INC_002",
+          "INC_009"
+        ],
+        "uncertainty": "Immediate action required",
+        "components": [
+          "water depth",
+          "route delay",
+          "road width",
+          "ambulance clearance"
+        ],
+        "provider": "ollama",
+        "model": "qwen2.5:1.5b",
+        "latency_ms": 9242,
+        "output_tokens": 82,
+        "memory_reads": 0
+      },
+      {
+        "agent": "environment_tool",
+        "role": "environment",
+        "action": "inspect_depths",
+        "summary": "Water accumulation observed at 1.5m depth, causing critical disruption.",
+        "evidence_ids": [
+          "INC_005",
+          "INC_006",
+          "INC_007"
+        ],
+        "uncertainty": "Depth of 1.5m may indicate potential flooding risk.",
+        "components": [
+          "water_depth_m",
+          "delay_min",
+          "critical situation"
+        ],
+        "provider": "ollama",
+        "model": "qwen2.5:1.5b",
+        "latency_ms": 9657,
+        "output_tokens": 95,
+        "memory_reads": 0
+      },
+      {
+        "agent": "environment",
+        "role": "environment",
+        "action": "investigate",
+        "summary": "Water accumulation observed in critical drains, with varying depths and outflows.",
+        "evidence_ids": [
+          "DRAIN_001",
+          "DRAIN_002",
+          "DRAIN_003"
+        ],
+        "uncertainty": "Depth varies, but all drains exceed threshold.",
+        "components": [
+          "water_depth_m",
+          "outflow_m3_per_min",
+          "ped_threshold_m"
+        ],
+        "provider": "ollama",
+        "model": "qwen2.5:1.5b",
+        "latency_ms": 9172,
+        "output_tokens": 97,
+        "memory_reads": 0
+      },
+      {
+        "agent": "equity_tool",
+        "role": "equity",
+        "action": "inspect_vulnerable_trips",
+        "summary": "Assess trip disruptions",
+        "evidence_ids": [
+          "INC_005",
+          "INC_009",
+          "INC_006"
+        ],
+        "uncertainty": "Immediate action required",
+        "components": [
+          "water_depth_m",
+          "delay_min",
+          "road width",
+          "critical situation"
+        ],
+        "provider": "ollama",
+        "model": "qwen2.5:1.5b",
+        "latency_ms": 10695,
+        "output_tokens": 78,
+        "memory_reads": 0
+      },
+      {
+        "agent": "equity",
+        "role": "equity",
+        "action": "investigate",
+        "summary": "Critical disruptions affecting residents with limited mobility and access to health services.",
+        "evidence_ids": [
+          "INC_005",
+          "INC_002",
+          "INC_009"
+        ],
+        "uncertainty": "Residents report critical disruptions, including water depth issues and ambulance width bottlenecks.",
+        "components": [
+          "water depth",
+          "road width",
+          "ambulance clearance",
+          "critical situation"
+        ],
+        "provider": "ollama",
+        "model": "qwen2.5:1.5b",
+        "latency_ms": 9279,
+        "output_tokens": 100,
+        "memory_reads": 0
+      },
+      {
+        "agent": "parent_brief",
+        "role": "parent",
+        "action": "drainage",
+        "summary": "Address water accumulation and drain capacity issues.",
+        "evidence_ids": [
+          "DRAIN_001",
+          "DRAIN_002",
+          "DRAIN_003"
+        ],
+        "uncertainty": "Depth varies, but all drains exceed threshold.",
+        "components": [
+          "water_depth_m",
+          "outflow_m3_per_min",
+          "ped_threshold_m"
+        ],
+        "provider": "ollama",
+        "model": "qwen2.5:1.5b",
+        "latency_ms": 29164,
+        "output_tokens": 86,
+        "memory_reads": 0
+      },
+      {
+        "agent": "engineering",
+        "role": "engineer",
+        "action": "opt_b1_tactical",
+        "summary": "Address water accumulation and drainage capacity issues.",
+        "evidence_ids": [
+          "DRAIN_001",
+          "DRAIN_002",
+          "DRAIN_003"
+        ],
+        "uncertainty": "Depth varies, but all drains exceed threshold.",
+        "components": [
+          "drain_upgrade",
+          "raised_crossing",
+          "clinic_lane",
+          "clinic_24h"
+        ],
+        "provider": "ollama",
+        "model": "qwen2.5:1.5b",
+        "latency_ms": 20910,
+        "output_tokens": 97,
+        "memory_reads": 0
+      },
+      {
+        "agent": "independent_audit",
+        "role": "auditor",
+        "action": "revise",
+        "summary": "The chosen option has lower incident count, peak water depth, flooded junctions, rerouted residents, and total delay compared to the baseline, but higher clinic delay and reduced R",
+        "evidence_ids": [
+          "SIM_CHOSEN",
+          "SIM_EXTREME",
+          "SIM_BASELINE"
+        ],
+        "uncertainty": "The chosen option has lower incident count, peak water depth, flooded junctions, rerouted residents, and total delay, as",
+        "components": [],
+        "provider": "ollama",
+        "model": "qwen2.5:1.5b",
+        "latency_ms": 11140,
+        "output_tokens": 101,
+        "memory_reads": 0
+      },
+      {
+        "agent": "parent_recommendation",
+        "role": "planner",
+        "action": "revise",
+        "summary": "Review cost evidence and remaining risks before approval.",
+        "evidence_ids": [
+          "SIM_BASELINE",
+          "SIM_CHOSEN",
+          "SIM_EXTREME"
+        ],
+        "uncertainty": "The chosen option has lower incident count, peak water depth, flooded junctions, rerouted residents, and total delay, as",
+        "components": [
+          "drainage",
+          "water management",
+          "residential safety",
+          "healthcare operations"
+        ],
+        "provider": "ollama",
+        "model": "qwen2.5:1.5b",
+        "latency_ms": 71402,
+        "output_tokens": 102,
+        "memory_reads": 0
+      }
+    ],
+    "evidence": {
+      "INC_005": {
+        "type": "PEDESTRIAN_ACCESS_FAILURE",
+        "severity": "CRITICAL",
+        "resident_id": "R-009",
+        "resident_name": "Kamala Devi",
+        "node_id": "JUNCTION_002",
+        "water_depth_m": 0.292,
+        "delay_min": 17.1,
+        "headline": "Kamala Devi blocked at School Crossing (Low Saucer Pocket) — WATER_DEPTH (0.29m >= 0.10m limit)"
+      },
+      "INC_002": {
+        "type": "PEDESTRIAN_ACCESS_FAILURE",
+        "severity": "CRITICAL",
+        "resident_id": "R-003",
+        "resident_name": "Bimal Roy",
+        "node_id": "JUNCTION_002",
+        "water_depth_m": 0.292,
+        "delay_min": 16.0,
+        "headline": "Bimal Roy blocked at School Crossing (Low Saucer Pocket) — WATER_DEPTH (0.29m >= 0.10m limit)"
+      },
+      "INC_009": {
+        "type": "AMBULANCE_WIDTH_BOTTLENECK",
+        "severity": "CRITICAL",
+        "resident_id": "R-010",
+        "resident_name": "Vikram Mitra",
+        "node_id": "N_EAST_M",
+        "water_depth_m": 0.04,
+        "delay_min": 4.2,
+        "headline": "ROAD_005 too narrow (3.0m < 3.2m) — ambulance forced via central core"
+      },
+      "INC_006": {
+        "type": "EMERGENCY_ACCESS_FAILURE",
+        "severity": "CRITICAL",
+        "resident_id": "R-010",
+        "resident_name": "Vikram Mitra",
+        "node_id": "JUNCTION_002",
+        "water_depth_m": 0.292,
+        "delay_min": 0.0,
+        "headline": "Vikram Mitra blocked at School Crossing (Low Saucer Pocket) — WATER_DEPTH (0.29m >= 0.20m limit)"
+      },
+      "INC_001": {
+        "type": "PEDESTRIAN_ACCESS_FAILURE",
+        "severity": "HIGH",
+        "resident_id": "R-002",
+        "resident_name": "Priya Sen",
+        "node_id": "JUNCTION_002",
+        "water_depth_m": 0.292,
+        "delay_min": 0.8,
+        "headline": "Priya Sen blocked at School Crossing (Low Saucer Pocket) — WATER_DEPTH (0.29m >= 0.10m limit)"
+      },
+      "INC_008": {
+        "type": "PEDESTRIAN_ACCESS_FAILURE",
+        "severity": "HIGH",
+        "resident_id": "R-016",
+        "resident_name": "Sana Khatun",
+        "node_id": "JUNCTION_002",
+        "water_depth_m": 0.292,
+        "delay_min": 0.1,
+        "headline": "Sana Khatun blocked at School Crossing (Low Saucer Pocket) — WATER_DEPTH (0.29m >= 0.10m limit)"
+      },
+      "INC_003": {
+        "type": "PEDESTRIAN_ACCESS_FAILURE",
+        "severity": "HIGH",
+        "resident_id": "R-007",
+        "resident_name": "Meera Ghosh",
+        "node_id": "JUNCTION_002",
+        "water_depth_m": 0.292,
+        "delay_min": 0.0,
+        "headline": "Meera Ghosh blocked at School Crossing (Low Saucer Pocket) — WATER_DEPTH (0.29m >= 0.10m limit)"
+      },
+      "INC_007": {
+        "type": "PEDESTRIAN_ACCESS_FAILURE",
+        "severity": "HIGH",
+        "resident_id": "R-011",
+        "resident_name": "Tapan Paul",
+        "node_id": "JUNCTION_002",
+        "water_depth_m": 0.292,
+        "delay_min": 0.0,
+        "headline": "Tapan Paul blocked at School Crossing (Low Saucer Pocket) — WATER_DEPTH (0.29m >= 0.10m limit)"
+      },
+      "INC_004": {
+        "type": "CLINIC_CLOSURE_CUTOFF",
+        "severity": "HIGH",
+        "resident_id": "R-008",
+        "resident_name": "Dr. Amit Bose",
+        "node_id": "N_WEST_N",
+        "water_depth_m": 0.0,
+        "delay_min": 16.0,
+        "headline": "Dr. Amit Bose rerouted to Vidyasagar (+16.0 min) — Chabi Annex closed at 17:45"
+      },
+      "DRAIN_001": {
+        "name": "West Market Drain",
+        "water_depth_m": 0.0,
+        "outflow_m3_per_min": 11.5,
+        "ped_threshold_m": 0.1
+      },
+      "DRAIN_002": {
+        "name": "East Clinic Lane Drain",
+        "water_depth_m": 0.04,
+        "outflow_m3_per_min": 8.0,
+        "ped_threshold_m": 0.1
+      },
+      "DRAIN_003": {
+        "name": "North School Courtyard Drain",
+        "water_depth_m": 0.0,
+        "outflow_m3_per_min": 11.0,
+        "ped_threshold_m": 0.1
+      },
+      "DRAIN_004": {
+        "name": "School Crossing Saucer Drain (CRITICAL FLAW)",
+        "water_depth_m": 0.292,
+        "outflow_m3_per_min": 9.8,
+        "ped_threshold_m": 0.1
+      },
+      "ROAD_002": {
+        "name": "Central Boulevard West",
+        "width_m": 8.0,
+        "status": "FLOODED",
+        "water_depth_m": 0.292,
+        "blocked_manual": false
+      },
+      "ROAD_003": {
+        "name": "Central Boulevard East",
+        "width_m": 8.0,
+        "status": "FLOODED",
+        "water_depth_m": 0.292,
+        "blocked_manual": false
+      },
+      "ROAD_005": {
+        "name": "East Clinic Lane (Narrow Flaw!)",
+        "width_m": 3.0,
+        "status": "NARROW_BOTTLENECK",
+        "water_depth_m": 0.04,
+        "blocked_manual": false
+      },
+      "ROAD_014": {
+        "name": "School Crossing Link",
+        "width_m": 5.5,
+        "status": "FLOODED",
+        "water_depth_m": 0.292,
+        "blocked_manual": false
+      },
+      "ROAD_015": {
+        "name": "South Crossing Link",
+        "width_m": 5.5,
+        "status": "FLOODED",
+        "water_depth_m": 0.292,
+        "blocked_manual": false
+      },
+      "CLINIC_001": {
+        "open": false,
+        "time": "17:45"
+      }
+    },
+    "reports": [
+      {
+        "agent": "R-009",
+        "role": "resident",
+        "action": "report",
+        "summary": "Critical trip disruption",
+        "evidence_ids": [
+          "INC_005"
+        ],
+        "uncertainty": "Immediate action required",
+        "components": [
+          "water_depth_m",
+          "delay_min"
+        ],
+        "provider": "ollama",
+        "model": "qwen2.5:1.5b",
+        "latency_ms": 5292,
+        "output_tokens": 52,
+        "memory_reads": 0
+      },
+      {
+        "agent": "R-010",
+        "role": "resident",
+        "action": "report",
+        "summary": "Road width too narrow",
+        "evidence_ids": [
+          "INC_009"
+        ],
+        "uncertainty": "Ambulance clearance not possible",
+        "components": [
+          "road width",
+          "ambulance clearance",
+          "critical situation"
+        ],
+        "provider": "ollama",
+        "model": "qwen2.5:1.5b",
+        "latency_ms": 5749,
+        "output_tokens": 59,
+        "memory_reads": 0
+      },
+      {
+        "agent": "R-010",
+        "role": "resident",
+        "action": "report",
+        "summary": "Critical disruption",
+        "evidence_ids": [
+          "INC_006"
+        ],
+        "uncertainty": "Deferral not warranted due to critical nature",
+        "components": [
+          "water_depth_m",
+          "delay_min"
+        ],
+        "provider": "ollama",
+        "model": "qwen2.5:1.5b",
+        "latency_ms": 4898,
+        "output_tokens": 56,
+        "memory_reads": 0
+      }
+    ],
+    "priority": {
+      "agent": "parent_brief",
+      "role": "parent",
+      "action": "drainage",
+      "summary": "Address water accumulation and drain capacity issues.",
+      "evidence_ids": [
+        "DRAIN_001",
+        "DRAIN_002",
+        "DRAIN_003"
+      ],
+      "uncertainty": "Depth varies, but all drains exceed threshold.",
+      "components": [
+        "water_depth_m",
+        "outflow_m3_per_min",
+        "ped_threshold_m"
+      ],
+      "provider": "ollama",
+      "model": "qwen2.5:1.5b",
+      "latency_ms": 29164,
+      "output_tokens": 86,
+      "memory_reads": 0
+    },
+    "selected": "opt_b1_tactical",
+    "tested": {
+      "opt_b1_tactical": {
+        "metrics": {
+          "incident_count": 4,
+          "peak_water_depth_m": 0.133,
+          "flooded_junctions": 1,
+          "rerouted_residents": 4,
+          "cut_off_residents": 0,
+          "total_delay_min": 0.8,
+          "clinic_open": true,
+          "road_005_width_m": 3.6,
+          "road_005_amb_ok": true
+        },
+        "extreme": {
+          "incident_count": 5,
+          "peak_water_depth_m": 0.579,
+          "flooded_junctions": 1,
+          "rerouted_residents": 5,
+          "cut_off_residents": 0,
+          "total_delay_min": 1.7,
+          "clinic_open": true,
+          "road_005_width_m": 3.6,
+          "road_005_amb_ok": true
+        },
+        "tradeoffs": {
+          "capex_tier": "LOW",
+          "recurring_opex": "LOW",
+          "plaza_loss_pct": 0,
+          "land_acquisition_m2": 0,
+          "disruption": "2–4 weeks",
+          "residual_risk_note": "Fails slow/elderly pedestrians at 88 mm/hr and ambulances at 128 mm/hr; night clinic closure remains after 20:00."
+        },
+        "cost": {
+          "items": [
+            {
+              "item": "Drain desilting",
+              "quantity": 2,
+              "unit_rate_inr": 180000,
+              "total_inr": 360000,
+              "reason": "Two drain cells receive capacity improvements"
+            },
+            {
+              "item": "Lane clearance",
+              "quantity": 1,
+              "unit_rate_inr": 240000,
+              "total_inr": 240000,
+              "reason": "Clear the clinic lane"
+            },
+            {
+              "item": "Extended clinic staffing setup",
+              "quantity": 1,
+              "unit_rate_inr": 90000,
+              "total_inr": 90000,
+              "reason": "Prepare extended operating hours"
+            }
+          ],
+          "total_inr": 690000,
+          "basis": "Illustrative assumed capital rates in INR, excluding recurring staffing, taxes and contingency. Obtain local quantity surveys before budgeting."
+        }
+      },
+      "opt_b2_balanced": {
+        "metrics": {
+          "incident_count": 0,
+          "peak_water_depth_m": 0.057,
+          "flooded_junctions": 0,
+          "rerouted_residents": 0,
+          "cut_off_residents": 0,
+          "total_delay_min": 0.3,
+          "clinic_open": true,
+          "road_005_width_m": 4.8,
+          "road_005_amb_ok": true
+        },
+        "extreme": {
+          "incident_count": 5,
+          "peak_water_depth_m": 0.316,
+          "flooded_junctions": 1,
+          "rerouted_residents": 5,
+          "cut_off_residents": 0,
+          "total_delay_min": 1.7,
+          "clinic_open": true,
+          "road_005_width_m": 4.8,
+          "road_005_amb_ok": true
+        },
+        "tradeoffs": {
+          "capex_tier": "MEDIUM",
+          "recurring_opex": "MEDIUM (24x7 night staffing)",
+          "plaza_loss_pct": 25,
+          "land_acquisition_m2": 0,
+          "disruption": "2–3 months",
+          "residual_risk_note": "Minor damped ponding at 88 mm/hr; at 128 mm/hr requires active sump pumping while boardwalk & ambulance corridor remain passable."
+        },
+        "cost": {
+          "items": [
+            {
+              "item": "Retention and drainage works",
+              "quantity": 2,
+              "unit_rate_inr": 1250000,
+              "total_inr": 2500000,
+              "reason": "Upgrade two drain cells and storage"
+            },
+            {
+              "item": "Raised crossing and lane works",
+              "quantity": 1,
+              "unit_rate_inr": 920000,
+              "total_inr": 920000,
+              "reason": "Protect the crossing and clear the emergency lane"
+            },
+            {
+              "item": "Clinic staffing setup",
+              "quantity": 1,
+              "unit_rate_inr": 180000,
+              "total_inr": 180000,
+              "reason": "Prepare 24-hour operation"
+            }
+          ],
+          "total_inr": 3600000,
+          "basis": "Illustrative assumed capital rates in INR, excluding recurring staffing, taxes and contingency. Obtain local quantity surveys before budgeting."
+        }
+      },
+      "opt_b3_heavy_grey": {
+        "metrics": {
+          "incident_count": 0,
+          "peak_water_depth_m": 0.0,
+          "flooded_junctions": 0,
+          "rerouted_residents": 0,
+          "cut_off_residents": 0,
+          "total_delay_min": 0.0,
+          "clinic_open": true,
+          "road_005_width_m": 6.5,
+          "road_005_amb_ok": true
+        },
+        "extreme": {
+          "incident_count": 4,
+          "peak_water_depth_m": 0.134,
+          "flooded_junctions": 1,
+          "rerouted_residents": 4,
+          "cut_off_residents": 0,
+          "total_delay_min": 0.8,
+          "clinic_open": true,
+          "road_005_width_m": 6.5,
+          "road_005_amb_ok": true
+        },
+        "tradeoffs": {
+          "capex_tier": "HIGH",
+          "recurring_opex": "HIGH (pump maintenance + 24x7)",
+          "plaza_loss_pct": 0,
+          "land_acquisition_m2": 140,
+          "disruption": "6–12 months",
+          "residual_risk_note": "Lowest storm depth, but carries induced private-car spillover risk on widened ROAD_005 and front-setback acquisition."
+        },
+        "cost": {
+          "items": [
+            {
+              "item": "Culvert and pumping works",
+              "quantity": 2,
+              "unit_rate_inr": 2600000,
+              "total_inr": 5200000,
+              "reason": "Upgrade two drainage cells"
+            },
+            {
+              "item": "Lane widening and setbacks",
+              "quantity": 140,
+              "unit_rate_inr": 12000,
+              "total_inr": 1680000,
+              "reason": "Acquire and improve the assumed setback area"
+            },
+            {
+              "item": "Clinic staffing setup",
+              "quantity": 1,
+              "unit_rate_inr": 180000,
+              "total_inr": 180000,
+              "reason": "Prepare 24-hour operation"
+            }
+          ],
+          "total_inr": 7060000,
+          "basis": "Illustrative assumed capital rates in INR, excluding recurring staffing, taxes and contingency. Obtain local quantity surveys before budgeting."
+        }
+      }
+    },
+    "baseline": {
+      "incident_count": 9,
+      "peak_water_depth_m": 0.292,
+      "flooded_junctions": 1,
+      "rerouted_residents": 8,
+      "cut_off_residents": 0,
+      "total_delay_min": 50.0,
+      "clinic_open": false,
+      "road_005_width_m": 3.0,
+      "road_005_amb_ok": false
+    },
+    "audit": {
+      "agent": "independent_audit",
+      "role": "auditor",
+      "action": "revise",
+      "summary": "The chosen option has lower incident count, peak water depth, flooded junctions, rerouted residents, and total delay compared to the baseline, but higher clinic delay and reduced R",
+      "evidence_ids": [
+        "SIM_CHOSEN",
+        "SIM_EXTREME",
+        "SIM_BASELINE"
+      ],
+      "uncertainty": "The chosen option has lower incident count, peak water depth, flooded junctions, rerouted residents, and total delay, as",
+      "components": [],
+      "provider": "ollama",
+      "model": "qwen2.5:1.5b",
+      "latency_ms": 11140,
+      "output_tokens": 101,
+      "memory_reads": 0
+    },
+    "recommendation": {
+      "agent": "parent_recommendation",
+      "role": "planner",
+      "action": "revise",
+      "summary": "Review cost evidence and remaining risks before approval.",
+      "evidence_ids": [
+        "SIM_BASELINE",
+        "SIM_CHOSEN",
+        "SIM_EXTREME"
+      ],
+      "uncertainty": "The chosen option has lower incident count, peak water depth, flooded junctions, rerouted residents, and total delay, as",
+      "components": [
+        "drainage",
+        "water management",
+        "residential safety",
+        "healthcare operations"
+      ],
+      "provider": "ollama",
+      "model": "qwen2.5:1.5b",
+      "latency_ms": 71402,
+      "output_tokens": 102,
+      "memory_reads": 0
+    },
+    "budget_check": {
+      "budget_inr": 5000000,
+      "estimated_inr": 690000,
+      "remaining_inr": 4310000,
+      "within_budget": true
+    },
+    "metrics": {
+      "model_calls": 13,
+      "decisions": 13,
+      "reports": 3
+    }
+  },
+  "review": {
+    "decision": "request_revision",
+    "note": "Audit narrative says fewer flooded junctions, but both measurements are 1. Budget arithmetic passes independently. Review remaining risk."
+  }
+}

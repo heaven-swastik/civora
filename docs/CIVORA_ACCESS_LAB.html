@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Civora Access Lab</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0b1429;color:#f4f1ec;font:16px/1.5 system-ui,sans-serif}main{max-width:1150px;margin:auto;padding:24px}header{display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:1px solid #384561;padding:14px 0}.brand{font-weight:800;letter-spacing:.26em}.tag,small{color:#b9c7df}.tag{border:1px solid #42516b;border-radius:30px;padding:5px 12px;font-size:12px}h1,h2,h3,p{margin:0 0 10px}h1{font-size:clamp(30px,5vw,54px);letter-spacing:-.05em;line-height:1.1}h2{font-size:26px;letter-spacing:-.035em}p{color:#c3cee0}.intro{padding:25px 0 15px}.eyebrow{font-size:11px;letter-spacing:.17em;text-transform:uppercase;color:#ffd9a0;font-weight:700;margin-bottom:8px}button,input{font:inherit}button{cursor:pointer;color:inherit;border:1px solid #435473;background:#233451;border-radius:12px;padding:9px 14px}button:hover,button:focus-visible{border-color:#ffd9a0;outline:2px solid transparent}button.active,.primary{background:#ffd9a0;color:#172238;border-color:#ffd9a0;font-weight:700}nav{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 20px}nav button{flex:1;white-space:nowrap}.layout{display:grid;grid-template-columns:minmax(0,1fr) 285px;gap:15px}.panel{background:#17253f;border:1px solid #344461;border-radius:20px;padding:20px;min-width:0}.map{background:radial-gradient(ellipse at top,#344b6c,#101d35 72%);border-radius:14px;overflow:hidden}.map svg{width:100%;display:block}.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:#b9c7df;margin:10px 0}.legend i{display:inline-block;width:14px;height:3px;vertical-align:middle;margin-right:5px}.fields{display:grid;grid-template-columns:1fr 1fr;gap:10px}label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:#c3cee0}input{width:100%;padding:8px;background:#0d1930;border:1px solid #42516b;border-radius:8px;color:white}.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0}.metric,.card{background:#101d34;border:1px solid #354561;border-radius:12px;padding:12px}.metric strong{display:block;font-size:clamp(20px,3vw,34px);color:#ffd9a0}.cards{display:grid;gap:9px}.card b{display:block}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:15px}.rows{display:grid;gap:8px}.row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;align-items:center;border-bottom:1px solid #354561;padding:10px 0;font-size:14px}.row strong{color:#ffd9a0}.notice{border-left:3px solid #ffd9a0;padding:9px 12px;background:#24314a;margin:12px 0}.muted{font-size:13px;color:#b9c7df}.bar{height:9px;background:#344461;border-radius:10px;overflow:hidden;margin:6px 0}.bar i{display:block;height:100%;background:#9fe3ff;border-radius:10px}details{margin-top:14px}summary{cursor:pointer;color:#ffd9a0}footer{margin:18px 0;color:#aebbd2;font-size:12px}.full{grid-column:1/-1}@media(max-width:780px){.layout{grid-template-columns:1fr}main{padding:14px}.panel{padding:15px}.metrics{grid-template-columns:1fr 1fr 1fr}}@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<main>
+<header><span class="brand">✦ CIVORA</span><span class="tag">Offline research prototype</span></header>
+<section class="intro"><div class="eyebrow">Access lab · illustrative neighborhood</div><h1>Can everyone reach care?</h1><p>Explore how walking time and clinic capacity interact. All people, costs and travel times here are synthetic inputs.</p></section>
+<nav id="steps" aria-label="Workflow steps"></nav>
+<div class="layout">
+<section class="panel" id="stage" aria-live="polite"></section>
+<aside class="panel"><div class="eyebrow">Scenario inputs</div><h2>Change assumptions</h2><p class="muted">Results recalculate immediately.</p>
+<div class="fields">
+<label>North visits<input id="north" type="number" min="0" max="500" value="20"></label>
+<label>South visits<input id="south" type="number" min="0" max="500" value="100"></label>
+<label>Clinic A slots<input id="capA" type="number" min="0" max="500" value="80"></label>
+<label>Clinic B slots<input id="capB" type="number" min="0" max="500" value="50"></label>
+<label>Walk limit · min<input id="limit" type="number" min="1" max="60" value="10"></label>
+<label>Budget · ₹ lakh<input id="budget" type="number" min="0" max="100" step=".1" value="10"></label>
+</div>
+<details><summary>Candidate cost assumptions</summary><p class="muted">Illustrative costs for one common planning period. Real costs require estimates.</p>
+<div class="fields"><label>Crossing · ₹ lakh<input id="crossCost" type="number" min="0" max="100" step=".1" value="9"></label>
+<label>Extra slots · ₹ lakh<input id="slotCost" type="number" min="0" max="100" step=".1" value="5"></label></div></details>
+<div class="actions"><button id="reset">Reset inputs</button></div>
+<p class="muted">One study period. A crossing changes South → B from 12 to 9 minutes. The service option adds 20 A slots.</p>
+</aside>
+</div>
+<footer>Standalone deterministic demonstration. No live citizen reports, trained model, field validation or backend connection. ₹ lakh = ₹100,000.</footer>
+</main>
+<script id="solver">
+function solveAccess(demand, capacity, times, limit) {
+  // Successive shortest augmenting paths maximize served visits, then minimize total walking minutes.
+  const g=Array.from({length:6},()=>[]);
+  function edge(a,b,cap,cost) {
+    const f={to:b,rev:g[b].length,cap,cost,initial:cap};
+    const r={to:a,rev:g[a].length,cap:0,cost:-cost,initial:0};
+    g[a].push(f);g[b].push(r);return f;
+  }
+  for(let i=0;i<2;i++){edge(0,1+i,demand[i],0);edge(3+i,5,capacity[i],0);}
+  const links=Array.from({length:2},()=>Array(2).fill(null));
+  for(let i=0;i<2;i++)for(let j=0;j<2;j++)
+    if(times[i][j]<=limit)links[i][j]=edge(1+i,3+j,demand[i],times[i][j]);
+  let served=0,minutes=0;
+  for(;;){
+    const dist=Array(6).fill(Infinity), prev=Array(6).fill(null);dist[0]=0;
+    for(let k=0;k<5;k++){
+      let changed=false;
+      for(let a=0;a<6;a++)if(Number.isFinite(dist[a]))
+        for(let e=0;e<g[a].length;e++){
+          const v=g[a][e];if(v.cap>0&&dist[a]+v.cost<dist[v.to]){
+            dist[v.to]=dist[a]+v.cost;prev[v.to]=[a,e];changed=true;
+          }
+        }
+      if(!changed)break;
+    }
+    if(!prev[5])break;
+    let n=Infinity;
+    for(let b=5;b!==0;){const [a,e]=prev[b];n=Math.min(n,g[a][e].cap);b=a;}
+    for(let b=5;b!==0;){const [a,e]=prev[b],v=g[a][e];v.cap-=n;g[b][v.rev].cap+=n;b=a;}
+    served+=n;minutes+=n*dist[5];
+  }
+  const allocation=links.map(row=>row.map(e=>e?e.initial-e.cap:0));
+  return {served,minutes,allocation,unserved:demand.reduce((a,b)=>a+b,0)-served};
+}
+function evaluateAccess(input) {
+  const {north,south,capA,capB,limit,budget,crossCost,slotCost}=input;
+  const demand=[north,south];
+  const candidates=[
+    {name:"No change",cost:0,capacity:[capA,capB],times:[[4,9],[7,12]]},
+    {name:"Accessible crossing",cost:crossCost,capacity:[capA,capB],times:[[4,9],[7,9]]},
+    {name:"Extra clinic A slots",cost:slotCost,capacity:[capA+20,capB],times:[[4,9],[7,12]]}
+  ].map(c=>({...c,...solveAccess(demand,c.capacity,c.times,limit),affordable:c.cost<=budget}));
+  const eligible=candidates.filter(c=>c.affordable).sort((a,b)=>b.served-a.served||a.minutes-b.minutes||a.cost-b.cost);
+  return {demand,candidates,recommended:eligible[0]};
+}
+</script>
+<script>
+const defaults={north:20,south:100,capA:80,capB:50,limit:10,budget:10,crossCost:9,slotCost:5};
+const labels=["Explore","Report","Investigate","Compare","Review"];
+let step=0,zone=1,choice=1,review="";
+const byId=id=>document.getElementById(id);
+function inputs(){
+  const out={};
+  for(const k of Object.keys(defaults)){
+    const el=byId(k),raw=Number(el.value),min=Number(el.min),max=Number(el.max);
+    out[k]=Math.min(max,Math.max(min,Number.isFinite(raw)?raw:defaults[k]));
+    if(["north","south","capA","capB","limit"].includes(k))out[k]=Math.floor(out[k]);
+  }
+  return out;
+}
+function mapView(c,demand){
+  const rows=[92,248],names=["North","South"],clinics=["Clinic A","Clinic B"];
+  let paths="";
+  for(let i=0;i<2;i++)for(let j=0;j<2;j++){
+    const y1=rows[i],y2=rows[j],a=c.allocation[i][j],t=c.times[i][j],ok=t<=inputs().limit;
+    const d=i===j?"M205 "+y1+" L595 "+y2:"M205 "+y1+" C345 "+y1+",455 "+y2+",595 "+y2;
+    const lx=i===j?390:(i===0?320:465),ly=i===j?y1-12:(i===0?145:202);
+    paths+='<path d="'+d+'" fill="none" stroke="'+(a?"#9fe3ff":"#71809a")+'" stroke-width="'+(a?2+Math.min(a,60)/14:2)+'" stroke-dasharray="'+(ok?"0":"7 6")+'" opacity="'+(ok?1:.55)+'"/>';
+    paths+='<rect x="'+(lx-38)+'" y="'+(ly-13)+'" width="76" height="22" rx="8" fill="#17253f"/><text x="'+lx+'" y="'+(ly+2)+'" text-anchor="middle" fill="'+(ok?"#f4f1ec":"#ffb39e")+'" font-size="13">'+t+'m · '+a+'</text>';
+  }
+  let nodes="";
+  for(let i=0;i<2;i++){
+    for(let side=0;side<2;side++){
+      const x=side?595:15,y=rows[i]-32,name=side?clinics[i]:names[i],sub=side?c.capacity[i]+" slots":demand[i]+" visits";
+      nodes+='<rect x="'+x+'" y="'+y+'" width="190" height="64" rx="15" fill="'+(side?"#29445f":"#263654")+'" stroke="'+(!side&&i===zone?"#ffd9a0":"#647898")+'"/><text x="'+(x+14)+'" y="'+(y+25)+'" fill="#f4f1ec" font-size="18" font-weight="700">'+name+'</text><text x="'+(x+14)+'" y="'+(y+46)+'" fill="#b9c7df" font-size="14">'+sub+'</text>';
+    }
+  }
+  return '<div class="map"><svg viewBox="0 0 800 340" role="img" aria-label="Walking network and allocated visits">'+paths+nodes+'</svg></div><div class="legend"><span><i style="background:#9fe3ff"></i>Assigned route</span><span><i style="background:#71809a"></i>Unused or outside limit</span><span>Labels show minutes · visits</span></div>';
+}
+function metrics(c){
+ return '<div class="metrics"><div class="metric"><small>Served</small><strong>'+c.served+'</strong></div><div class="metric"><small>Unserved</small><strong>'+c.unserved+'</strong></div><div class="metric"><small>Walk minutes</small><strong>'+c.minutes+'</strong></div></div>';
+}
+function render(){
+  const x=inputs(),r=evaluateAccess(x),base=r.candidates[0],current=r.candidates[choice],best=r.recommended;
+  byId("steps").innerHTML=labels.map((v,i)=>'<button data-step="'+i+'" class="'+(step===i?"active":"")+'" '+(step===i?'aria-current="step"':"")+'>'+(i+1)+' · '+v+'</button>').join("");
+  let html="";
+  if(step===0){
+    html='<div class="eyebrow">01 · Network</div><h2>Explore the neighborhood</h2><p>Two areas share two clinics. Select an area to inspect its modeled journey.</p>'+mapView(base,r.demand)+
+      '<div class="actions"><button data-zone="0" class="'+(zone===0?"active":"")+'">North</button><button data-zone="1" class="'+(zone===1?"active":"")+'">South</button></div>'+
+      '<div class="notice"><b>'+(zone?"South":"North")+' resident example</b><p>Clinic A is '+base.times[zone][0]+' minutes away. Clinic B is '+base.times[zone][1]+' minutes away on the assumed network.</p></div>';
+  } else if(step===1){
+    const allocated=base.allocation[zone].reduce((a,b)=>a+b,0),unserved=r.demand[zone]-allocated;
+    html='<div class="eyebrow">02 · Synthetic report</div><h2>Inspect a resident’s report</h2><div class="actions"><button data-zone="0" class="'+(zone===0?"active":"")+'">North</button><button data-zone="1" class="'+(zone===1?"active":"")+'">South</button></div>'+
+      '<div class="notice"><b>'+(zone?"South":"North")+' · Access concern</b><p>In this scenario, '+unserved+' of '+r.demand[zone]+' visits from this area cannot be assigned within '+x.limit+' minutes.</p><small>Generated from the allocation model · illustrative report</small></div>'+mapView(base,r.demand);
+  } else if(step===2){
+    html='<div class="eyebrow">03 · Evidence</div><h2>Check the bottleneck</h2>'+mapView(base,r.demand)+metrics(base)+
+      '<div class="cards"><div class="card"><b>Clinic A</b><p>'+ (base.allocation[0][0]+base.allocation[1][0])+' of '+x.capA+' slots assigned.</p></div>'+
+      '<div class="card"><b>Clinic B</b><p>'+(base.allocation[0][1]+base.allocation[1][1])+' of '+x.capB+' slots assigned.</p></div></div>'+
+      '<div class="notice">The model first maximizes visits within the walk limit, then minimizes total walking minutes. Unassigned visits remain visible.</div>';
+  } else if(step===3){
+    html='<div class="eyebrow">04 · Matched comparison</div><h2>Test the alternatives</h2><p>Each option uses the same demand and walking limit.</p>'+
+      '<div class="cards">'+r.candidates.map((c,i)=>'<button data-choice="'+i+'" class="'+(choice===i?"active":"")+'">'+c.name+' · '+c.served+' served · ₹'+c.cost+' lakh '+(c.affordable?"":"· Over budget")+'</button>').join("")+'</div>'+
+      metrics(current)+mapView(current,r.demand)+'<p class="muted">Compared with no change: '+(current.served-base.served>=0?"+":"")+(current.served-base.served)+' served. Total walking minutes depend on how many visits are served.</p>';
+  } else {
+    html='<div class="eyebrow">05 · Planner review</div><h2>Review the recommendation</h2>'+
+      '<div class="notice"><b>'+best.name+'</b><p>'+best.served+' of '+(x.north+x.south)+' visits served · ₹'+best.cost+' lakh assumed cost.</p></div>'+
+      metrics(best)+'<p>The rule selects the affordable option with most served visits, then lowest total walking minutes, then lowest cost. Feasibility still needs field review.</p>'+
+      '<div class="actions"><button data-review="Accepted for further study">Accept for study</button><button data-review="Site survey requested">Request survey</button><button data-review="Revision requested">Request revision</button></div>'+
+      (review?'<div class="notice"><b>'+review+'</b><p>Recorded in this open prototype session.</p></div>':"");
+  }
+  byId("stage").innerHTML=html+'<div class="actions">'+(step>0?'<button data-step="'+(step-1)+'">Back</button>':"")+(step<4?'<button class="primary" data-step="'+(step+1)+'">Next step →</button>':"")+'</div>';
+}
+document.addEventListener("click",e=>{
+ const b=e.target.closest("button");if(!b)return;
+ if(b.dataset.step!==undefined){step=+b.dataset.step;render();}
+ if(b.dataset.zone!==undefined){zone=+b.dataset.zone;review="";render();}
+ if(b.dataset.choice!==undefined){choice=+b.dataset.choice;render();}
+ if(b.dataset.review){review=b.dataset.review;render();}
+});
+document.querySelectorAll("input").forEach(el=>el.addEventListener("input",()=>{review="";render();}));
+byId("reset").addEventListener("click",()=>{for(const k of Object.keys(defaults))byId(k).value=defaults[k];step=0;zone=1;choice=1;review="";render();});
+render();
+</script>
+</body>
+</html>

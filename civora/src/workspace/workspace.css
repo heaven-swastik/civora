@@ -1,0 +1,167 @@
+.civora-app {
+  --ink:#f4f1ec; --muted:#b9c3d9; --line:rgba(205,216,244,.17);
+  --panel:rgba(19,31,60,.76); --accent:#ffd9a0; --sky:#a9dfff;
+  min-height:100vh; color:var(--ink); font-family:Outfit,system-ui,sans-serif;
+  background:radial-gradient(ellipse at 86% 0%,#536482 0%,transparent 36%),
+    radial-gradient(ellipse at 10% 35%,#25395e 0%,transparent 48%),#0a1128;
+}
+.civora-app * {box-sizing:border-box}
+.civora-app button,.civora-app select,.civora-app input {font:inherit}
+.civora-app button,.civora-app select {
+  color:var(--ink); border:1px solid var(--line); background:rgba(29,44,76,.72);
+  border-radius:12px; padding:.55rem .85rem; cursor:pointer;
+}
+.civora-app button {display:inline-flex; align-items:center; justify-content:center; gap:.45rem; transition:background .18s,border-color .18s,transform .18s}
+.civora-app button:hover:not(:disabled) {border-color:#a9c7ed;background:#304769}
+.civora-app button:focus-visible,.civora-app select:focus-visible,.civora-app input:focus-visible,.civora-app summary:focus-visible {outline:2px solid var(--accent);outline-offset:3px}
+.civora-app button:disabled {opacity:.48;cursor:not-allowed}
+.civora-app .primary {background:var(--accent);color:#14203a;border-color:transparent;font-weight:700;border-radius:999px;padding:.75rem 1.2rem}
+.civora-app .primary:hover:not(:disabled) {background:#ffe7bd}
+.app-header {height:68px;display:flex;align-items:center;gap:24px;padding:0 clamp(18px,4vw,64px);border-bottom:1px solid var(--line);background:rgba(10,17,40,.7);backdrop-filter:blur(20px)}
+.brand-link {font-family:Unbounded,system-ui,sans-serif;font-weight:700;letter-spacing:.25em;font-size:15px;color:var(--ink);text-decoration:none;white-space:nowrap}
+.brand-star {color:var(--accent);font-size:24px;vertical-align:middle}
+.header-context,.header-end,.scene-top,.scene-bottom,.legend,.timeline-control,.section-line,.bottom-action,.actions,.chips,.workspace-footer {display:flex;align-items:center;gap:12px}
+.header-context {color:var(--muted);font-size:13px;border-left:1px solid var(--line);padding-left:22px}
+.header-end {margin-left:auto}
+.civora-app .history-select {max-width:160px;font-size:12px;padding:6px 9px;min-height:34px}
+.live-dot,.legend i {display:inline-block;width:8px;height:8px;border-radius:50%;background:#88d9bd;box-shadow:0 0 10px #88d9bd66}
+.runtime,.status,.scenario-badge {display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);border-radius:999px;padding:5px 10px;font-size:12px;color:var(--muted)}
+.runtime.ready {color:#a7e8cf;border-color:#88d9bd66}
+.app-nav {display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;padding:12px clamp(18px,4vw,64px);border-bottom:1px solid var(--line);background:rgba(15,25,49,.6)}
+.app-nav button {justify-content:center;background:transparent;border-color:transparent;color:var(--muted);white-space:nowrap;padding:9px 8px;font-size:clamp(11px,1.05vw,15px)}
+.app-nav button small {font:10px ui-monospace,monospace;opacity:.65}
+.app-nav button.active {color:var(--ink);background:linear-gradient(140deg,#405477,#253659);border-color:#7285aa66}
+.app-nav button.active svg {color:var(--accent)}
+.app-main {max-width:1600px;margin:auto;padding:clamp(20px,3vw,48px) clamp(18px,4vw,64px) 40px}
+.page-heading,.section-line,.bottom-action,.workspace-footer {display:flex;align-items:center;justify-content:space-between;gap:12px}
+.page-heading {margin-bottom:24px}
+.civora-app h1,.civora-app h2,.civora-app h3 {font-family:Unbounded,Outfit,system-ui,sans-serif;font-weight:500;letter-spacing:-.045em;line-height:1.23;margin:0}
+.civora-app h1 {font-size:clamp(30px,3.3vw,52px);margin:7px 0}
+.civora-app h2 {font-size:clamp(19px,1.8vw,28px)}
+.civora-app h3 {font-size:16px}
+.civora-app p {margin:7px 0;line-height:1.55;color:var(--muted)}
+.eyebrow {font:600 10px Outfit,system-ui,sans-serif;letter-spacing:.18em;text-transform:uppercase;color:var(--accent)}
+.eyebrow span {color:var(--muted)}
+.city-layout {display:grid;grid-template-columns:minmax(0,1fr) 290px;gap:16px;align-items:stretch}
+.scene-card,.inspector,.panel,.empty,.resident-card,.decision-card,.bottom-action {
+  border:1px solid var(--line);border-radius:22px;background:var(--panel);box-shadow:0 14px 45px #050b1c24;overflow:hidden;
+}
+.scene-card {background:#253a5b}
+.scene-top,.scene-bottom,.timeline-control {padding:11px 15px;justify-content:space-between;background:rgba(13,23,46,.88)}
+.scene-top>span {display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600}
+.scene-top>div {display:flex;gap:6px}
+.scene-top button,.scene-bottom,.timeline-control {font-size:12px}
+.scene-top button {padding:5px 9px;border-radius:9px}
+.scene-canvas {height:clamp(330px,47vw,565px);position:relative;background:radial-gradient(ellipse at 75% 15%,#d8d0d8 0%,transparent 38%),linear-gradient(165deg,#586e9c 5%,#aab9d2 58%,#d9c9bf 100%)}
+.scene-loading {height:100%;display:grid;place-items:center;color:var(--ink)}
+.scene-bottom {color:var(--muted);flex-wrap:wrap}
+.legend {gap:14px;flex-wrap:wrap}
+.legend span {display:flex;align-items:center;gap:6px}
+.legend i.water {background:#69c9ed}
+.legend i.route {background:#ffd9a0}
+.legend i.people {background:#e7d1b8}
+.timeline-control {border-top:1px solid var(--line);color:var(--muted);flex-wrap:wrap}
+.timeline-control input {flex:1;min-width:100px;accent-color:var(--accent)}
+.timeline-control b {color:var(--ink);font-weight:500}
+.inspector,.panel,.empty,.bottom-action {padding:22px}
+.inspector {display:flex;flex-direction:column;align-items:flex-start;gap:8px;background:linear-gradient(160deg,#283c60,#131f3c)}
+.inspector h2 {margin-top:5px}
+.insight {width:100%;display:flex;align-items:center;gap:12px;border-top:1px solid var(--line);padding:15px 0 4px;color:var(--sky)}
+.insight strong,.insight small, .resident-card strong,.resident-card small {display:block}
+.insight strong {font-size:23px;color:var(--ink)}
+.insight small,.resident-card small,.cost-item small {font-size:12px;color:var(--muted)}
+.inspector dl {width:100%;display:grid;grid-template-columns:1fr 1fr;gap:9px;font-size:13px}
+.inspector dt {color:var(--muted)}
+.inspector dd {text-align:right;margin:0}
+.portrait {width:70px;height:70px;margin-top:8px}
+.portrait-art {width:48px;height:48px;flex:none;border-radius:12px}
+.portrait .portrait-art {width:70px;height:70px}
+.status {color:#abe3ce;background:#88d9bd18}
+.status.bad,.risk {color:#ffb2a3}
+.section-line {margin:27px 0 13px}
+.section-line h2 {margin-top:3px}
+.section-line>span {color:var(--muted);font-size:13px}
+.resident-grid,.decision-grid,.comparison,.two-col,.graph-layout {display:grid;gap:12px}
+.resident-grid {grid-template-columns:repeat(auto-fill,minmax(235px,1fr))}
+.civora-app .resident-card {justify-content:flex-start;text-align:left;padding:11px;gap:10px;border-radius:15px}
+.resident-card strong {font-size:14px}
+.resident-card em {margin-left:auto;color:#a7e8cf;font-style:normal;font-size:11px;text-align:right}
+.resident-card em.risk {color:#ffb2a3}
+.civora-app .selected {border-color:var(--accent)!important;background:#354565!important}
+.bottom-action {margin:20px 0;background:linear-gradient(115deg,#304267,#192744)}
+.bottom-action p {font-size:13px;margin:3px 0}
+.panel,.empty {margin-bottom:15px}
+.panel h2,.panel h3 {margin:7px 0}
+.panel summary {cursor:pointer}
+.scenario-controls,.actions,.chips {display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px}
+.scenario-controls {margin:16px 0}
+.civora-app label {display:flex;flex-direction:column;gap:5px;color:var(--muted);font-size:12px}
+.civora-app select,.civora-app input:not([type=range]) {min-height:38px;padding:8px 10px}
+.civora-app select option {background:#182744;color:#f4f1ec}
+.civora-app input:not([type=range]) {background:#13213d;color:var(--ink);border:1px solid var(--line);border-radius:10px}
+.warning {border:1px solid #ff9a8066;background:#7c382c44;color:#ffc5b4!important;padding:12px 16px;border-radius:12px;margin:12px 0}
+.flow {display:flex;flex-wrap:wrap;gap:7px;margin:0 0 18px}
+.flow span {display:flex;align-items:center;gap:7px;color:var(--muted);font-size:13px;border:1px solid var(--line);border-radius:999px;padding:7px 10px}
+.flow b {display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:#46577a;color:var(--ink);font-size:11px}
+.event-list {display:grid;gap:0;max-height:280px;overflow:auto}
+.event-list>div {display:flex;gap:10px;align-items:center;padding:7px 0;border-bottom:1px solid var(--line);font-size:13px}
+.event-list i {height:8px;width:8px;border-radius:50%;background:#88d9bd}
+.event-list small {color:var(--muted);font-family:monospace}
+.decision-grid {grid-template-columns:repeat(auto-fill,minmax(190px,1fr));margin-bottom:16px}
+.civora-app .decision-card {display:flex;flex-direction:column;align-items:flex-start;text-align:left;padding:15px;border-radius:16px;gap:5px}
+.decision-card strong {font-size:15px}
+.decision-card small,.muted {color:var(--muted);font-size:13px}
+.civora-app pre {white-space:pre-wrap;overflow-wrap:anywhere;max-height:320px;overflow:auto;padding:12px;border:1px solid var(--line);border-radius:12px;color:#c9d9ef;background:#0c1730;font:12px/1.5 ui-monospace,monospace}
+.graph-layout {grid-template-columns:minmax(0,2fr) minmax(230px,1fr);align-items:start}
+.graph-columns {display:grid;grid-template-columns:1fr 35px 1fr;gap:10px}
+.graph-columns>div:not(.graph-links) {display:flex;flex-direction:column;align-items:stretch;gap:6px;max-height:520px;overflow:auto}
+.graph-picker {max-width:320px;margin:16px 0}
+.trail {display:flex;align-items:stretch;gap:8px;margin:18px 0;flex-wrap:wrap}
+.civora-app .trail button {flex:1;min-width:145px;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;text-align:left;padding:14px;gap:6px;border-radius:15px}
+.trail button small,.trail button span {color:var(--muted);font-size:12px}
+.trail button small {color:var(--accent)}
+.trail i {align-self:center;color:var(--accent);font-style:normal}
+.graph-links {display:grid;place-items:center;color:var(--accent);font-size:25px}
+.comparison {grid-template-columns:repeat(auto-fit,minmax(145px,1fr));margin:17px 0}
+.comparison>div {border:1px solid var(--line);border-radius:14px;padding:13px;background:#101e3a77}
+.comparison small,.comparison strong {display:block}
+.comparison small {color:var(--muted)}
+.comparison strong {font-size:20px;margin:5px 0}
+.comparison strong span {color:var(--accent)}
+.bar {height:5px;background:#4a5977;border-radius:5px;overflow:hidden}
+.bar i {height:100%;display:block;background:var(--sky);border-radius:5px}
+.two-col {grid-template-columns:1fr 1fr}
+.cost-item {display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid var(--line);padding:12px 0;font-size:14px}
+.cost-item small {display:block}
+.empty {text-align:center;padding:30px 20px}
+.empty-icon {color:var(--accent);margin-bottom:10px}
+.empty .scenario-controls {justify-content:center}
+.challenge-result {border-top:1px solid var(--line);padding-top:16px;display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.workspace-footer {border-top:1px solid var(--line);padding:14px 0;color:var(--muted);font-size:12px}
+.civora-app details {margin-top:12px}
+@media(max-width:900px) {
+  .city-layout,.graph-layout {grid-template-columns:1fr}
+  .inspector {min-height:auto}
+  .scene-canvas {height:clamp(320px,58vw,490px)}
+  .header-context {display:none}
+  .app-nav button small {display:none}
+  .app-nav {grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(max-width:600px) {
+  .app-header {height:58px;gap:6px;padding:0 14px}
+  .brand-link {font-size:12px;letter-spacing:.15em}
+  .runtime,.scenario-badge {display:none}
+  .civora-app .history-select {max-width:105px}
+  .header-end {gap:5px}
+  .app-nav {padding:8px 12px}
+  .app-nav {grid-template-columns:repeat(3,minmax(0,1fr))}
+  .app-nav button {white-space:normal;min-height:42px;line-height:1.15}
+  .page-heading {margin-bottom:15px}
+  .two-col {grid-template-columns:1fr}
+  .scene-canvas {height:320px}
+  .scene-bottom>span {display:none}
+  .bottom-action {align-items:flex-start;flex-direction:column}
+  .panel,.inspector {padding:16px}
+  .graph-columns {grid-template-columns:1fr 20px 1fr}
+}
+@media(prefers-reduced-motion:reduce) {.civora-app * {scroll-behavior:auto!important;transition:none!important}}
