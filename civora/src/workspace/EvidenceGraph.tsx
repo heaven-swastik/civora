@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import type { MasterplanData, SimSnapshot } from "../city/types";
 import { pretty, type Result } from "./api";
+import { RecordFields } from "./RecordFields";
 
 export function EvidenceGraph({ city, sim, result, onLocate, initialIncident }: {
   city: MasterplanData|null; sim: SimSnapshot|null; result: Result; onLocate: (id:string)=>void; initialIncident: string|null;
@@ -41,7 +42,7 @@ export function EvidenceGraph({ city, sim, result, onLocate, initialIncident }: 
     </section>
     <section className="panel"><div className="eyebrow">{decision ? "Inference" : "Simulation record"}</div>
       <h2>{decision ? pretty(decision.agent) : selected==="water" ? cell?.name : selected==="person" ? incident.resident_name : incident.id}</h2>
-      {decision ? <><p>{decision.summary}</p><p>Uncertainty · {decision.uncertainty}</p></> : <><pre>{JSON.stringify(records[selected],null,2)}</pre>
+      {decision ? <><p><strong>Reason</strong> · {decision.summary}</p><p>Uncertainty · {decision.uncertainty}</p></> : <><RecordFields record={records[selected] as Record<string,unknown> | null}/>
         <button onClick={()=>onLocate(selected==="water" && cell ? cell.id : incident.resident_id)}>Locate in city →</button></>}
       <p className="muted">A citation records what an agent referenced. It does not establish a verified root cause.</p>
     </section>

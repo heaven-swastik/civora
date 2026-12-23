@@ -183,13 +183,7 @@ const KolkataBuilding: React.FC<{
       )}
       {(isClinic || isSocial || isTransit) && selected && (
         <Html position={[0, totalH + (isClinic ? 5.2 : 3.6), 0]} center distanceFactor={95} zIndexRange={[1, 10]} style={{ pointerEvents: "none" }}>
-          <div className={`whitespace-nowrap rounded border px-2 py-0.5 font-mono text-[8.5px] font-semibold tracking-wider uppercase shadow-lg ${
-            isSocial
-              ? "border-[#f4a62a]/70 bg-[#4a5580]/95 text-[#2a3fb8]"
-              : isTransit
-              ? "border-[#1f9e7a]/70 bg-[#4a5580]/95 text-[#12795d]"
-              : "border-[#1b2559]/25 bg-[#4a5580]/95 text-[#1b2559]"
-          }`}>
+          <div className="intervention-label">
             {isClinic
               ? b.id === "PHARM_001"
                 ? "● 24×7 PHARMACY"
@@ -305,8 +299,8 @@ const MorphingInterventions: React.FC<{
         </mesh>
         {(retentionApproved || retentionGhost) && (
           <Html position={[0, 4.4, 0]} center distanceFactor={70} zIndexRange={[1, 10]} style={{ pointerEvents: "none" }}>
-            <div className={`whitespace-nowrap rounded border px-2.5 py-0.5 font-mono text-[9px] font-bold shadow-lg ${bioIsGhost ? "border-[#f4a62a]/80 bg-[#4a5580]/95 text-[#2a3fb8]" : "border-emerald-400/70 bg-[#4a5580]/95 text-emerald-700"}`}>
-              {bioIsGhost ? "PREVIEW · RETENTION BIOSWALE (25% PLAZA)" : "✓ RETENTION BIOSWALE · 1,250 m²"}
+            <div className="intervention-label">
+              {bioIsGhost ? "Preview · Retention park" : "Retention park · proposed"}
             </div>
           </Html>
         )}
@@ -385,12 +379,12 @@ export const ArchEnvironment: React.FC<Props> = ({
     <group name="ArchitecturalWorld">
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.05, 0]} receiveShadow>
         <planeGeometry args={[520, 460]} />
-        <meshStandardMaterial color={isNight ? "#242f26" : "#7fc8a3"} roughness={0.96} />
+          <meshStandardMaterial color={isNight ? "#242f26" : "#829b91"} roughness={0.96} />
       </mesh>
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.01, 0]} receiveShadow>
         <planeGeometry args={[254, 190]} />
         <meshStandardMaterial
-          color={isNight ? "#a3accc" : "#f3e9f0"}
+            color={isNight ? "#a3accc" : "#d8d1c4"}
           roughness={0.93 - wetness * 0.22}
           metalness={0.02}
         />

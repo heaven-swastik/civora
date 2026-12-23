@@ -12,6 +12,7 @@ from app.api.resident_life import router as life_router
 from app.api.residents import router as residents_router
 from app.living.api import router as living_router
 from app.agent_lab.api import router as agent_lab_router
+from app.planning.api import router as planning_router
 from app.api.routes import router
 from app.config import settings
 from app.db.database import init_db
@@ -53,6 +54,7 @@ app.include_router(masterplan_router)
 app.include_router(life_router)
 app.include_router(demo_ml_router)
 app.include_router(agent_lab_router)
+app.include_router(planning_router)
 
 
 @app.get("/favicon.ico", include_in_schema=False)

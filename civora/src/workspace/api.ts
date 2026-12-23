@@ -28,9 +28,14 @@ export type Time = "morning" | "midday" | "evening" | "night";
 export type Mode = "live" | "demo";
 export type Runtime = { reachable: boolean; installed: boolean; model: string };
 export async function api<T>(path: string, body?: unknown): Promise<T> {
-  const response = await fetch("/api/v1" + path, body === undefined ? {} : {
-    method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body)
-  });
+  let response:Response;
+  try {
+    response = await fetch("/api/v1" + path, body === undefined ? {} : {
+      method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body)
+    });
+  } catch {
+    throw new Error("The city service is offline. Reconnecting automatically.");
+  }
   if (!response.ok) {
     const payload = await response.json().catch(() => ({}));
     throw new Error(typeof payload.detail === "string" ? payload.detail : "Request failed (" + response.status + ")");

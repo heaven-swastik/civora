@@ -25,6 +25,12 @@ ROLES = {
     "auditor": "Independently assess the measured before/after results and limitations. Request revision if evidence is insufficient.",
     "planner": "Recommend a tested design or request revision. Respect the independent audit and explain remaining risks.",
     "predictor": "Identify the most likely injected road closure from the observed road conditions. Choose one road ID.",
+    "survey_classifier": (
+        "Classify the supplied street survey. Apply these rules in order. "
+        "If closed is true, choose closure. Otherwise, if mode is Ambulance and width_m is below 3.2, choose width. "
+        "Otherwise, if water_mm is at least 180 for Ambulance or at least 100 for Walking, choose flood. "
+        "Otherwise choose clear. Set evidence_ids to [SURVEY]. Explain the first matching rule briefly."
+    ),
 }
 
 PACKAGES = {

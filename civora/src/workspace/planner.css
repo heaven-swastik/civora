@@ -1,0 +1,75 @@
+.planner-app{--bg:#101b2c;--panel:#19283b;--line:#344760;--ink:#f4f2eb;--muted:#aebfd1;--mint:#94ddbd;--gold:#e6c58b;min-height:100vh;background:radial-gradient(ellipse at 10% 0%,#273e58 0,transparent 42%),var(--bg);color:var(--ink);font-family:Outfit,system-ui,sans-serif}
+.planner-app *{box-sizing:border-box}
+.planner-app button,.planner-app select,.planner-app input,.planner-app textarea{font:inherit}
+.planner-app button,.planner-app select,.planner-app input:not([type=range]):not([type=checkbox]),.planner-app textarea{border:1px solid var(--line);border-radius:10px;background:#23354b;color:var(--ink);padding:9px 12px}
+.planner-app button{cursor:pointer;font-weight:550}
+.planner-app button:hover:not(:disabled),.planner-app select:hover{border-color:var(--mint);background:#304960}
+.planner-app button:focus-visible,.planner-app select:focus-visible,.planner-app input:focus-visible,.planner-app summary:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+.planner-app button:disabled{opacity:.46;cursor:not-allowed}
+.planner-app .planner-primary{background:var(--mint);color:#112c29;border-color:var(--mint);font-weight:700}
+.planner-app .planner-primary:hover:not(:disabled){background:#b5efd6;color:#112c29}
+.planner-header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:17px clamp(18px,4vw,64px);border-bottom:1px solid var(--line);background:#132135}
+.planner-brand{font-family:Unbounded,system-ui,sans-serif;font-size:16px;letter-spacing:.19em;font-weight:700;white-space:nowrap}
+.planner-brand span{color:var(--gold);font-size:23px}.planner-brand small{font:500 13px Outfit,system-ui,sans-serif;letter-spacing:0;color:var(--muted);margin-left:12px}
+.planner-location{color:var(--muted);font-size:14px}.planner-location i,.planner-legend i{display:inline-block;width:9px;height:9px;background:var(--mint);border-radius:50%;margin-right:5px}
+.planner-steps{display:flex;gap:4px;padding:8px clamp(12px,4vw,64px);border-bottom:1px solid var(--line);background:#152338;overflow-x:auto}
+.planner-steps button{flex:1;white-space:nowrap;background:transparent;border-color:transparent;color:var(--muted);text-align:left;font-size:14px}
+.planner-steps button b{color:#7791a7;font-size:11px;margin-right:8px}
+.planner-steps button.active{background:#2a4058;border-color:#52708a;color:var(--ink)}
+.planner-steps button.active b{color:var(--gold)}
+.planner-main{max-width:1650px;margin:auto;padding:clamp(18px,3vw,42px) clamp(18px,4vw,64px) 45px}
+.planner-title{margin-bottom:15px}.planner-overline{font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--gold)}
+.planner-title h1,.planner-panel h2,.planner-bottom h2{font-family:Unbounded,Outfit,system-ui,sans-serif;letter-spacing:-.045em;font-weight:500;line-height:1.2;margin:7px 0}
+.planner-title h1{font-size:clamp(29px,3.5vw,51px)}.planner-panel h2,.planner-bottom h2{font-size:clamp(22px,2vw,30px)}
+.planner-app p{line-height:1.52;margin:5px 0;color:var(--muted)}.planner-title p{font-size:clamp(15px,1.25vw,19px)}
+.planner-layout{display:grid;grid-template-columns:minmax(0,1.9fr) minmax(300px,.78fr);gap:16px;align-items:start}
+.planner-map,.planner-panel,.planner-bottom{border:1px solid var(--line);border-radius:19px;overflow:hidden;box-shadow:0 15px 40px #070e1b38}
+.planner-map{background:#1b2d42;position:sticky;top:12px}
+.planner-mapbar,.planner-legend,.planner-clock,.planner-jumps,.planner-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.planner-mapbar{justify-content:space-between;padding:11px 15px;background:#1a2a40}
+.planner-mapbar strong,.planner-mapbar small{display:block}.planner-mapbar small,.planner-legend,.planner-jumps,.planner-note,.planner-finding span{font-size:12px;color:var(--muted)}
+.planner-app label{display:flex;flex-direction:column;gap:5px;font-size:13px;font-weight:600;color:var(--muted)}
+.planner-mapbar label{flex-direction:row;align-items:center;font-size:12px}
+.planner-canvas{height:clamp(340px,51vh,610px);background:linear-gradient(155deg,#647fa8,#b9c8d9 65%,#d7c9ba);position:relative}
+.planner-main{padding-top:clamp(16px,2vw,30px)}
+.planner-header{padding-top:11px;padding-bottom:11px}
+.planner-steps{padding-top:5px;padding-bottom:5px}
+.planner-next-event{margin:0 15px 10px;font-size:13px}
+.planner-loading{height:100%;display:grid;place-items:center;color:#22354a}
+.planner-app .map-callout{white-space:nowrap;background:#17283a;color:#fff5e4;border:1px solid #e5c58b;border-radius:8px;padding:5px 9px;font:600 12px Outfit,system-ui,sans-serif;box-shadow:0 4px 14px #0004}
+.planner-panel select{background:#fffaf1!important;color:#26364a!important}
+.planner-legend{padding:10px 15px}.planner-legend i{width:16px;height:3px;border-radius:4px}.planner-legend i.coral{background:#ff9577}
+.planner-legend small{margin-left:auto}.planner-clock{border-top:1px solid var(--line);padding:12px 15px}
+.planner-clock label{flex:1;min-width:130px;display:block}.planner-clock strong{color:var(--ink);margin-left:6px}
+.planner-clock input{display:block;width:100%;accent-color:var(--mint)}
+.planner-jumps{padding:0 15px 12px}.planner-jumps button,.planner-mapbar button{font-size:12px;padding:6px 9px}
+.planner-latest{margin:0 15px 15px;text-align:left;width:calc(100% - 30px)}
+.planner-panel{background:linear-gradient(145deg,#f6f1e7,#e6e0d4);color:#26364a;padding:clamp(18px,2vw,30px);display:flex;flex-direction:column;align-items:stretch;gap:11px}
+.planner-panel p,.planner-panel label,.planner-panel small,.planner-panel dt,.planner-panel .planner-note,.planner-panel .planner-overline{color:#526174}
+.planner-panel .planner-overline{color:#846126}
+.planner-panel button,.planner-panel select,.planner-panel input,.planner-panel textarea{background:#fffaf1;color:#26364a;border-color:#c6c0b5}
+.planner-panel button:hover:not(:disabled){background:#e2d9c8;border-color:#738d86}
+.planner-panel .planner-primary{background:#285467;color:white;border-color:#285467}
+.planner-panel .planner-primary:hover:not(:disabled){background:#1b4052;color:white}
+.planner-stats{display:flex;gap:8px;flex-wrap:wrap}
+.planner-stats>div,.planner-finding,.planner-chip,.planner-evidence{border:1px solid #c9c2b5;background:#e6ded0;border-radius:12px;padding:10px}
+.planner-stats>div{flex:1;min-width:75px}.planner-stats strong,.planner-stats small,.planner-finding strong,.planner-finding small{display:block}
+.planner-stats strong{font-size:clamp(19px,2vw,27px);letter-spacing:-.04em}.planner-stats small{font-size:11px}
+.planner-panel dl{display:grid;grid-template-columns:1fr;gap:3px;margin:0}
+.planner-panel dt{font-size:11px;text-transform:uppercase;letter-spacing:.08em;font-weight:650}
+.planner-panel dd{margin:0 0 7px;font-size:15px;line-height:1.4}
+.planner-chip{font-size:12px;font-weight:650;color:#24564b;align-self:flex-start}
+.planner-list,.planner-evidence{display:grid;gap:7px;max-height:350px;overflow:auto}
+.planner-list button{text-align:left;display:flex;flex-direction:column;gap:3px}
+.planner-list small{font-size:12px}.planner-finding strong{font-weight:550;font-size:15px;margin:4px 0}
+.planner-evidence p,.planner-panel details p{font-size:13px}.planner-panel summary{cursor:pointer;font-weight:600}
+.planner-actions .chosen{border-color:#3c7667;background:#d4e7d8}
+.planner-bottom{background:var(--panel);padding:20px;margin-top:18px}
+.planner-checks{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.planner-checks label{display:flex;flex-direction:row;align-items:center;background:#24364c;border-radius:9px;padding:7px}
+.planner-bottom>label{margin:12px 0;max-width:300px}
+.planner-error{background:#5e3032;color:#ffe3dc;padding:10px 15px;border-radius:10px;margin-bottom:12px}
+.planner-panel .planner-error{color:#742d29;background:#f4d3cb}
+.planner-profile{border-top:1px solid #c9c2b5;padding-top:12px}
+@media(max-width:950px){.planner-layout{grid-template-columns:1fr}.planner-map{position:static}.planner-canvas{height:clamp(330px,55vw,500px)}}
+@media(max-width:600px){.planner-brand small,.planner-location span,.planner-legend small{display:none}.planner-header{padding:12px 16px}.planner-mapbar label{width:100%}.planner-canvas{height:320px}.planner-steps button{font-size:12px}}
+@media(prefers-reduced-motion:reduce){.planner-app *{scroll-behavior:auto!important;transition:none!important}}

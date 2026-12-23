@@ -1,15 +1,19 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { CityScene } from "../city/CityScene";
 import type { MasterplanData, SimSnapshot } from "../city/types";
+import { buildDailyPlan, clockLabel, dailyState, reportsThrough, slots, type DailySnapshots } from "../city/dailyLife";
 import { api, money, pretty, type Decision, type Mode, type Run, type RunEvent, type Runtime, type Time, type Weather } from "./api";
 import "./workspace.css";
 import { EvidenceGraph } from "./EvidenceGraph";
+import { RecordFields } from "./RecordFields";
+import { GuidedStory } from "./GuidedStory";
 
 const views = [
-  ["city", "Living City", "city"], ["citizens", "Citizen Experience", "person"],
-  ["forensics", "Urban Forensics", "search"], ["graph", "Consequence Graph", "graph"],
-  ["engineering", "Engineering Studio", "layers"], ["challenge", "Blind Challenge", "shield"]
+  ["story", "Guided walkthrough", "play"],
+  ["city", "City map", "city"], ["citizens", "People", "person"],
+  ["forensics", "AI decisions", "search"], ["graph", "Evidence links", "graph"],
+  ["engineering", "Compare fixes", "layers"], ["challenge", "Test the AI", "shield"]
 ] as const;
 type View = typeof views[number][0];
 type RunSummary = { id:string; created:number; status:string; mode:Mode; challenge:boolean };
@@ -45,7 +49,8 @@ function Portrait({ index, color }: { index:number; color:string }) {
 }
 function getView(): View {
   const key = window.location.hash.slice(1);
-  return views.some(v => v[0] === key) ? key as View : "city";
+  if (key === "forensics") return "story";
+  return views.some(v => v[0] === key) ? key as View : "story";
 }
 const activeStatus = (r:Run|null) => !!r && ["queued","running"].includes(r.status);
 const statusName = (s:string) => ({ CLEAR:"On route", REROUTED:"Taking a detour", CUT_OFF:"Route unavailable", AT_HOME:"At home" }[s] || pretty(s));
@@ -71,6 +76,9 @@ export default function Workspace() {
   const [graphIncident,setGraphIncident] = useState<string|null>(null);
   const [minute,setMinute] = useState(35);
   const [animate,setAnimate] = useState(false);
+  const [daily,setDaily] = useState<DailySnapshots|null>(null);
+  const [dayMinute,setDayMinute] = useState(480);
+  const [dailyError,setDailyError] = useState("");
   const [reset,setReset] = useState(0);
   const [preview,setPreview] = useState(false);
   const [option,setOption] = useState<string|null>(null);
@@ -78,11 +86,12 @@ export default function Workspace() {
   const [error,setError] = useState("");
   const [note,setNote] = useState("");
   const [connected,setConnected] = useState(false);
+  const [setupOpen,setSetupOpen] = useState(false);
   const result = run?.result;
   const design = option && result?.tested[option] ? option : result?.selected;
   const experiment = design ? result?.tested[design] : null;
   const running = activeStatus(run);
-  const go = useCallback((v:View) => { window.location.hash=v; setView(v); window.scrollTo({top:0,behavior:"smooth"}); }, []);
+  const go = useCallback((v:View) => { const target=v==="forensics"?"story":v; window.location.hash=target; setView(target); window.scrollTo({top:0,behavior:"smooth"}); }, []);
   useEffect(() => {
     const onHash = () => setView(getView());
     window.addEventListener("hashchange",onHash);
@@ -97,6 +106,20 @@ export default function Workspace() {
   useEffect(() => {
     api<RunSummary[]>("/agent-lab/runs").then(setHistory).catch(() => {});
   }, [run?.id, run?.status]);
+  useEffect(() => {
+    let live = true;
+    setDaily(null); setDailyError(""); setAnimate(false); setDayMinute(480);
+    Promise.all(slots.map(s => api<SimSnapshot>("/masterplan/simulate", {weather, time_of_day:s.key})))
+      .then(items => {if(live) setDaily(Object.fromEntries(slots.map((s,i)=>[s.key,items[i]])) as DailySnapshots);})
+      .catch(e => {if(live) setDailyError(e.message);});
+    return () => {live=false;};
+  }, [weather]);
+  useEffect(() => {
+    if (!animate) return;
+    const timer = window.setInterval(() => setDayMinute(m => Math.min(1439,m+2)), 250);
+    return () => window.clearInterval(timer);
+  }, [animate]);
+  useEffect(() => {if(dayMinute >= 1439) setAnimate(false);}, [dayMinute]);
   async function loadRun(id:string) {
     if (!id) return;
     setError("");
@@ -106,7 +129,7 @@ export default function Workspace() {
       setMode(r.request.mode); setBudget(r.request.budget_inr ?? 5000000);
       setPreview(false); setOption(null); setDecision(null); setEvidence(null); setSelected(null); setGraphIncident(null);
       localStorage.setItem("civora-run",r.id);
-      go(r.request.challenge ? "challenge" : "forensics");
+      go(r.request.challenge ? "challenge" : "story");
     } catch(e) {setError((e as Error).message);}
   }
   useEffect(() => {
@@ -148,7 +171,7 @@ export default function Workspace() {
     setBusy(true); setError(""); setPreview(false); setOption(null); setDecision(null); setEvidence(null); setSelected(null);
     try {
       const r = await api<Run>("/agent-lab/runs",{weather,time_of_day:time,mode,challenge,budget_inr:budget,seed:challenge ? undefined : revisionOf ? run?.request.seed : Math.floor(Math.random()*2147483647),revision_of:revisionOf});
-      setRun(r); setEvents(r.events); localStorage.setItem("civora-run",r.id); go(challenge ? "challenge" : "forensics");
+      setRun(r); setEvents(r.events); setSetupOpen(false); localStorage.setItem("civora-run",r.id); go(challenge ? "challenge" : "story");
     } catch(e) {setError((e as Error).message);} finally {setBusy(false);}
   }
   async function action(path:string, body:unknown={}) {
@@ -162,26 +185,47 @@ export default function Workspace() {
     const url=URL.createObjectURL(new Blob([JSON.stringify(run,null,2)],{type:"application/json"}));
     const a=document.createElement("a"); a.href=url; a.download="civora-"+run.id+".json"; a.click(); setTimeout(()=>URL.revokeObjectURL(url),1000);
   }
-  const resident = sim?.residents.find(r=>r.id===selected);
-  const object = resident || sim?.roads.find(r=>r.id===selected) || sim?.drain_cells.find(r=>r.id===selected) || city?.buildings.find(r=>r.id===selected);
+  const currentSlot = slots.find(s=>dayMinute >= s.start && dayMinute < s.end);
+  const dailyPlan = useMemo(()=>city && daily ? buildDailyPlan(city,daily) : null,[city,daily]);
+  const mapSim = daily && !preview ? daily[currentSlot?.key || "morning"] : sim;
+  const resident = mapSim?.residents.find(r=>r.id===selected);
+  const life = dailyPlan && selected && !preview ? dailyState(dailyPlan,selected,dayMinute) : undefined;
+  const reports = dailyPlan ? reportsThrough(dailyPlan,dayMinute) : [];
+  const lifeControls = <div className="life-controls">
+    <button className="primary" disabled={!daily || preview} onClick={()=>{if(dayMinute>=1439)setDayMinute(420);setAnimate(!animate);}}>{animate?"Pause day":"Play day"}</button>
+    <button disabled={!daily || preview} onClick={()=>{setAnimate(false);setDayMinute(420);}}>Restart</button>
+    <label>City clock <b>{clockLabel(dayMinute)}</b><input aria-label="City clock" type="range" min="0" max="1439" value={dayMinute} disabled={!daily || preview} onChange={e=>{setAnimate(false);setDayMinute(+e.target.value);}}/></label>
+    <small>{dailyError ? "Daily routes unavailable: " + dailyError : !daily ? "Loading daily routes…" : preview ? "Daily playback is available for the baseline city." : "Scheduled trips · 1 second = 8 city minutes"}</small>
+  </div>;
+  const object = resident || mapSim?.roads.find(r=>r.id===selected) || mapSim?.drain_cells.find(r=>r.id===selected) || city?.buildings.find(r=>r.id===selected);
   const chosen = decision === null ? null : result?.trace[decision];
   const maxMinute = sim?.water_timeline.at(-1)?.minute || 60;
   const headings: Record<View,[string,string]> = {
-    city:["Living City","Explore the city as conditions change."], citizens:["Citizen Experience","See how infrastructure changes everyday journeys."],
-    forensics:["Urban Forensics","Follow the evidence from signal to planning decision."], graph:["Urban Consequence Graph","Trace recorded observations to agent decisions."],
-    engineering:["Engineering Studio","Compare tested designs under the same conditions."], challenge:["Blind City Challenge","Test whether agents cite a hidden road closure."]
+    story:["Guided walkthrough","Follow one incident from the street to the planning decision."],
+    city:["City map","Play a day to follow residents through the neighborhood, or select a street to inspect it."], citizens:["People","Follow a resident’s daily routine and see when a route disruption is encountered."],
+    forensics:["AI decisions","See what each agent decided, why it decided, and which records it used."], graph:["Evidence links","Follow one incident from its location to the resident and citing agents."],
+    engineering:["Compare fixes","Compare the current plan with tested changes, costs and remaining risks."], challenge:["Test the AI","Check a locked road prediction against a hidden simulated closure."]
+  };
+  const guidance: Record<View,{hint:string; next:View; action:string}> = {
+    story:{hint:"Follow the incident on the map.",next:"city",action:"Explore city"},
+    city:{hint:"Press Play day to watch scheduled journeys. Select a person for their activity and any encounter.",next:"citizens",action:"Explore people"},
+    citizens:{hint:"Choose a person to see their current activity. The encounter feed follows the city clock.",next:"city",action:"Open city map"},
+    forensics:{hint:result?"Select an agent card to read its decision and open its evidence.":"Choose conditions and a decision engine, then run an investigation.",next:"engineering",action:"Compare fixes"},
+    graph:{hint:"Choose an incident, then select a card to inspect the linked record.",next:"forensics",action:"Read AI decisions"},
+    engineering:{hint:result?"Choose Inspect to compare a design. Approval applies to the agent-selected design.":"First run an investigation to generate tested designs.",next:result?"graph":"forensics",action:result?"Inspect evidence links":"Set up investigation"},
+    challenge:{hint:"Run a challenge, read the locked prediction, then reveal the simulated road closure.",next:"forensics",action:"Inspect AI decisions"}
   };
   const controls = <div className="scenario-controls">
-    <label>Weather<select value={weather} disabled={running} onChange={e=>{clearRun();setWeather(e.target.value as Weather);}}>
+    <label>Weather condition<select value={weather} disabled={running} onChange={e=>{clearRun();setWeather(e.target.value as Weather);}}>
       {(["clear","light_rain","monsoon","extreme_storm"] as const).map(v=><option key={v} value={v}>{pretty(v)}</option>)}
-    </select></label>
-    <label>Time<select value={time} disabled={running} onChange={e=>{clearRun();setTime(e.target.value as Time);}}>
+    </select><small>Changes the simulated rain.</small></label>
+    <label>Time of day<select value={time} disabled={running} onChange={e=>{clearRun();setTime(e.target.value as Time);}}>
       {(["morning","midday","evening","night"] as const).map(v=><option key={v} value={v}>{pretty(v)}</option>)}
-    </select></label>
-    <label>Decision engine<select value={mode} disabled={running} onChange={e=>{clearRun();setMode(e.target.value as Mode);}}>
-      <option value="live">Local Ollama</option><option value="demo">Deterministic demo</option>
-    </select></label>
-    <label>Budget · INR<input type="number" min="1" max="1000000000" value={budget} disabled={running} onChange={e=>{clearRun();setBudget(Number(e.target.value));}}/></label>
+    </select><small>Changes journeys and opening hours.</small></label>
+    <label>How decisions are made<select value={mode} disabled={running} onChange={e=>{clearRun();setMode(e.target.value as Mode);}}>
+      <option value="live">Local AI model (Ollama)</option><option value="demo">Fixed rules (demo)</option>
+    </select><small>Fixed rules need no local AI model.</small></label>
+    <label>Maximum cost · INR<input type="number" min="1" max="1000000000" value={budget} disabled={running} onChange={e=>{clearRun();setBudget(Number(e.target.value));}}/><small>Used to check the proposed cost.</small></label>
     <button className="primary" onClick={()=>start(view==="challenge")} disabled={busy || running || !Number.isInteger(budget) || budget<1 || budget>1000000000}><Icon name="play" size={16}/>{running?"Running":"Run investigation"}</button>
   </div>;
   const empty = <div className="empty"><div className="empty-icon"><Icon name="layers" size={28}/></div><h2>No completed investigation</h2><p>Run a scenario to generate decisions, evidence and tested designs.</p>{controls}
@@ -189,30 +233,42 @@ export default function Workspace() {
   return <div className="civora-app">
     <header className="app-header">
       <Link className="brand-link" to="/" aria-label="Civora landing page"><span className="brand-star">✦</span> CIVORA</Link>
-      <div className="header-context"><span className="live-dot"/> Behala masterplan</div>
-      <div className="header-end"><button className={"runtime "+(runtime?.installed?"ready":"")} title="Refresh local model status" onClick={()=>api<Runtime>("/agent-lab/status").then(setRuntime).catch(()=>setRuntime(null))}>{runtime?.installed ? runtime.model : "Model offline"}</button>
+      <div className="header-context"><span className="live-dot"/> City planning studio</div>
+      {view!=="story" && <div className="header-end"><button className={"runtime "+(runtime?.installed?"ready":"")} title="Refresh local model status" onClick={()=>api<Runtime>("/agent-lab/status").then(setRuntime).catch(()=>setRuntime(null))}>{runtime?.installed ? runtime.model : "Model offline"}</button>
       <Link className="judge-link" to="/judge"><Icon name="play" size={15}/> Judge demo</Link>
       <select className="history-select" aria-label="Run history" value={run?.id || ""} onChange={e=>loadRun(e.target.value)}>
         <option value="">Run history</option>{history.map(r=><option value={r.id} key={r.id}>{new Date(r.created*1000).toLocaleDateString()} · {r.challenge?"Challenge":r.mode} · {r.id.slice(0,6)}</option>)}
       </select>
-      <button onClick={exportRun} disabled={!run}><Icon name="download" size={16}/> Export</button></div>
+      <button onClick={exportRun} disabled={!run}><Icon name="download" size={16}/> Export</button></div>}
     </header>
-    <nav className="app-nav" aria-label="Civora experiences">{views.map(([id,label,icon],i)=>
-      <button key={id} className={view===id?"active":""} aria-current={view===id?"page":undefined} onClick={()=>go(id)}><Icon name={icon} size={18}/><span>{label}</span><small>0{i+1}</small></button>
-    )}</nav>
+    <nav className="story-nav" aria-label="Civora navigation">
+      <button className={view==="story"?"active":""} onClick={()=>{setPreview(false);go("story");}}>Guided walkthrough</button>
+      <details><summary>Explore workspace <span>⌄</span></summary><div>
+        {views.filter(([id])=>id!=="story" && id!=="forensics").map(([id,label,icon])=><button key={id} className={view===id?"active":""} onClick={e=>{e.currentTarget.closest("details")?.removeAttribute("open");go(id);}}><Icon name={icon} size={16}/>{label}</button>)}
+      </div></details>
+    </nav>
     <main className="app-main">
-      <div className="page-heading"><div><div className="eyebrow">Civora workspace <span> / </span> {String(views.findIndex(v=>v[0]===view)+1).padStart(2,"0")}</div>
+      {view!=="story" && <><div className="page-heading"><div><div className="eyebrow">Civora workspace <span> / </span> {String(views.findIndex(v=>v[0]===view)+1).padStart(2,"0")}</div>
         <h1>{headings[view][0]}</h1><p>{headings[view][1]}</p></div>
         <span className="scenario-badge"><Icon name="pin" size={15}/> Behala, Kolkata</span>
       </div>
       {error && <div role="alert" className="warning">{error} <button onClick={()=>setError("")}>Dismiss</button></div>}
-      {(view==="city" || view==="citizens") && <>
+      <section className="guide-strip" aria-label="Page guidance">
+        <div><strong>What to do here</strong><p>{guidance[view].hint}</p></div>
+        {(view!=="forensics" || result) && <button onClick={()=>{if(guidance[view].next==="forensics")setSetupOpen(true);go(guidance[view].next);}}>{guidance[view].action} <Icon name="arrow" size={16}/></button>}
+      </section></>}
+      {view==="story" && <GuidedStory city={city} baseline={baselineSim} proposed={sim} run={run} events={events}
+        running={running} busy={busy} runtime={runtime} weather={weather} time={time} mode={mode}
+        onWeather={v=>{clearRun();setWeather(v);}} onTime={v=>{clearRun();setTime(v);}} onMode={v=>{clearRun();setMode(v);}}
+        onStart={()=>start()} onReset={clearRun} preview={preview} onPreview={setPreview} onReview={decision=>action("review",{decision,note:""})}/>}
+      {view==="city" && <>
+        {lifeControls}
         <div className="city-layout" id="city-scene">
           <section className="scene-card">
             <div className="scene-top"><span><i className="live-dot"/> {preview?"Proposed design":"Baseline city"}</span>
-              <div>{result && <button onClick={()=>{setPreview(!preview);setSelected(null);}}>{preview?"Show baseline":"Show design"}</button>}
-                <button onClick={()=>setAnimate(!animate)}>{animate?"Pause routes":"Preview routes"}</button><button onClick={()=>{setSelected(null);setReset(v=>v+1);}}>Reset view</button></div></div>
-            <div className="scene-canvas">{city && sim ? <CityScene city={city} sim={sim} selected={selected} onSelect={id=>{setSelected(id);setAnimate(false);}} animate={animate} minute={minute} reset={reset}/> : <div className="scene-loading">Connecting to city data…</div>}</div>
+              <div>{result && <button onClick={()=>{setPreview(!preview);setSelected(null);setAnimate(false);}}>{preview?"Show baseline":"Show design"}</button>}
+                <button onClick={()=>{setSelected(null);setReset(v=>v+1);}}>Reset view</button></div></div>
+            <div className="scene-canvas">{city && mapSim ? <CityScene city={city} sim={mapSim} selected={selected} onSelect={id=>{setSelected(id);}} animate={animate} minute={minute} reset={reset} daily={!preview ? dailyPlan || undefined : undefined} dayMinute={dayMinute}/> : <div className="scene-loading">Connecting to city data…</div>}</div>
             <div className="scene-bottom"><div className="legend"><span><i className="water"/> Water</span><span><i className="route"/> Selected route</span><span><i className="people"/> Residents</span></div><span>Drag to orbit · Scroll to zoom</span></div>
             <div className="timeline-control"><Icon name="clock" size={17}/><label htmlFor="storm">Storm timeline</label>
               <input id="storm" type="range" min="0" max={maxMinute} step="1" value={Math.min(minute,maxMinute)} onChange={e=>setMinute(+e.target.value)}/><b>{minute} min</b></div>
@@ -220,13 +276,18 @@ export default function Workspace() {
           <aside className="inspector">
             <div className="eyebrow">{resident?"Resident profile":object?"Location detail":"City overview"}</div>
             {resident ? <>
-              <div className="portrait"><Portrait index={sim!.residents.findIndex(r=>r.id===resident.id)} color={resident.color}/></div>
+              <div className="portrait"><Portrait index={mapSim!.residents.findIndex(r=>r.id===resident.id)} color={resident.color}/></div>
               <h2>{resident.name}</h2><p>{resident.role} · Age {resident.age}</p>
-              <span className={"status "+(resident.status==="CUT_OFF"?"bad":"")}>{statusName(resident.status)}</span>
-              <dl><dt>Starting point</dt><dd>{resident.origin}</dd><dt>Destination</dt><dd>{resident.destination_label || resident.destination}</dd><dt>Travel time</dt><dd>{resident.travel_min} min</dd><dt>Extra delay</dt><dd>{resident.delay_min} min</dd></dl>
+              <span className={"status "+(resident.status==="CUT_OFF"?"bad":"")}>{life?.activity || statusName(resident.status)}</span>
+              <dl>{life && <><dt>Current activity</dt><dd>{life.activity}</dd></>}<dt>Starting point</dt><dd>{resident.origin}</dd><dt>Destination</dt><dd>{life?.destination || resident.destination_label || resident.destination}</dd><dt>Travel time</dt><dd>{resident.travel_min} min</dd><dt>Extra delay</dt><dd>{resident.delay_min} min</dd></dl>
+              {life?.report && <p className="warning">Simulated encounter · {life.report.headline}</p>}
               {result?.trace.find(d=>d.agent===resident.id) && <p className="muted">Recorded decision · {result.trace.find(d=>d.agent===resident.id)!.summary}</p>}
               <button onClick={()=>go("citizens")}>All residents <Icon name="arrow" size={15}/></button>
-            </> : object ? <><h2>{"name" in object ? String(object.name) : selected}</h2><p>Selected infrastructure</p><pre>{JSON.stringify(object,null,2)}</pre></> : <>
+            </> : object ? <><h2>{"name" in object ? String(object.name) : selected}</h2><p>Selected infrastructure</p>
+              <dl>{"status" in object && <><dt>Status</dt><dd>{pretty(String(object.status))}</dd></>}
+                {"water_depth_m" in object && <><dt>Water depth</dt><dd>{Math.round(Number(object.water_depth_m)*1000)} mm</dd></>}
+                {"width_m" in object && <><dt>Road width</dt><dd>{String(object.width_m)} m</dd></>}</dl>
+              <details><summary>Technical record</summary><pre>{JSON.stringify(object,null,2)}</pre></details></> : <>
               <h2>Explore the city</h2><p>Select a person, road or water area to inspect the simulation.</p>
               <div className="insight"><Icon name="water"/><div><strong>{sim ? Math.round(sim.metrics.peak_water_depth_m*1000)+" mm" : "—"}</strong><small>Peak water depth at evaluation</small></div></div>
               <div className="insight"><Icon name="person"/><div><strong>{sim?.metrics.cut_off_residents ?? "—"}</strong><small>Residents with no route</small></div></div>
@@ -238,10 +299,35 @@ export default function Workspace() {
           <Portrait index={i} color={r.color}/>
           <span><strong>{r.name}</strong><small>{r.role}</small></span><em className={r.status==="CUT_OFF"?"risk":""}>{statusName(r.status)}</em>
         </button>)}</div>
-        <div className="bottom-action"><div><strong>Investigate the disruption</strong><p>Run the specialists against this scenario.</p></div><button className="primary" disabled={busy||running} onClick={()=>start(false)}><Icon name="search" size={16}/> Run investigation</button></div>
-        <details className="panel"><summary>Scenario settings</summary>{controls}<p className="muted">Water follows recorded simulation snapshots. Route animation is an illustrative preview of computed paths.</p></details>
+        <div className="bottom-action"><div><strong>Investigate the disruption</strong><p>Choose conditions before asking the AI specialists to investigate.</p></div><button className="primary" onClick={()=>{setSetupOpen(true);go("forensics");}}><Icon name="search" size={16}/> Set up investigation</button></div>
+        <details className="panel"><summary>Scenario settings</summary>{controls}<p className="muted">Water uses the selected storm evaluation. Daily journeys use scheduled routes for four time periods.</p></details>
+      </>}
+      {view==="citizens" && <>
+        {lifeControls}
+        <div className="people-layout">
+          <section><div className="section-line"><h2>Residents</h2><span>{sim?.residents.length || 0} people</span></div>
+            <div className="resident-grid">{sim?.residents.map((r,i)=>{
+              const state = dailyPlan && !preview ? dailyState(dailyPlan,r.id,dayMinute) : undefined;
+              return <button key={r.id} className={"resident-card "+(selected===r.id?"selected":"")} onClick={()=>setSelected(r.id)}>
+                <Portrait index={i} color={r.color}/><span><strong>{r.name}</strong><small>{r.role}</small><small>{state?.activity || statusName(r.status)}</small></span></button>;
+            })}</div></section>
+          <aside className="inspector"><div className="eyebrow">Resident diary</div>
+            {resident ? <><div className="portrait"><Portrait index={sim!.residents.findIndex(r=>r.id===resident.id)} color={resident.color}/></div>
+              <h2>{resident.name}</h2><p>{resident.role} · Age {resident.age}</p>
+              <dl><dt>Now</dt><dd>{life?.activity || "Daily playback unavailable"}</dd><dt>Destination</dt><dd>{life?.destination || resident.destination_label}</dd>
+                <dt>Routine</dt><dd>{resident.daily_routine || resident.role}</dd></dl>
+              {life?.report && <p className="warning">{life.report.headline}</p>}
+              <button onClick={()=>go("city")}>Locate on map <Icon name="pin" size={15}/></button></> : <><h2>Choose a resident</h2><p>See their current activity and routine here.</p></>}
+          </aside>
+        </div>
+        <section className="panel"><div className="eyebrow">Daily activity</div><h2>Encounter feed</h2>
+          <p className="muted">Simulated route encounters appear as the clock reaches them. These are observations for review, not live AI submissions.</p>
+            {reports.length ? <div className="event-list">{reports.map(r=><div key={r.id+":"+r.minute}><i/><small>{clockLabel(r.minute)}</small><button onClick={()=>setSelected(r.residentId)}>{daily?.morning.residents.find(p=>p.id===r.residentId)?.name || r.residentId}</button><span>{r.headline}</span>
+            <button disabled={running} onClick={()=>{const period=slots.find(s=>r.minute>=s.start&&r.minute<s.end); if(period){clearRun();setTime(period.key);setSetupOpen(true);setAnimate(false);go("forensics");}}}>Investigate period</button></div>)}</div> : <p>No encounters yet. Play the day or move the clock forward.</p>}
+        </section>
       </>}
       {view==="forensics" && <>
+        {run && setupOpen && !running && <section className="panel"><h2>Set up another investigation</h2><p>Changing settings clears the current selection. Saved runs remain in history.</p>{controls}<button onClick={()=>setSetupOpen(false)}>Close settings</button></section>}
         <div className="flow">{["Signal","Investigation","Evidence","Hypothesis","Planning decision"].map((s,i)=><span key={s}><b>{i+1}</b>{s}{i<4&&<Icon name="arrow" size={15}/>}</span>)}</div>
         {!run ? empty : <>
           <div className="panel"><div className="section-line"><div><div className="eyebrow">Run activity</div><h2>{running ? "Investigation running" : pretty(run.status)}</h2></div><span className="status">{running ? connected?"Streaming":"Reconnecting" : run.request.mode==="live"?"Local model":"Demo policy"}</span></div>
@@ -249,16 +335,17 @@ export default function Workspace() {
             {run.error && <p className="warning">{run.error}</p>}
           </div>
           {result && <><div className="section-line"><h2>Agent decisions</h2><button onClick={()=>go("graph")}>View evidence graph <Icon name="arrow" size={15}/></button></div>
-            <div className="decision-grid">{result.trace.map((d,i)=><button key={i} className={"decision-card "+(decision===i?"selected":"")} onClick={()=>{setDecision(i);setEvidence(null);}}>
+            <div className="decision-grid">{result.trace.map((d,i)=><button key={i} className={"decision-card "+(decision===i?"selected":"")} onClick={()=>{setDecision(i);setEvidence(null);requestAnimationFrame(()=>document.getElementById("decision-detail")?.scrollIntoView({behavior:"smooth",block:"center"}));}}>
               <span className="eyebrow">{roleNames[d.role] || pretty(d.role)}</span><strong>{pretty(d.agent)}</strong><span>{pretty(d.action)}</span><small>{d.provider} · {d.evidence_ids.length} citations</small></button>)}</div>
-            {chosen && <div className="panel"><h2>{pretty(chosen.agent)}</h2><p>{chosen.summary}</p><p className="muted">Uncertainty · {chosen.uncertainty}</p>
+            {chosen && <div className="panel" id="decision-detail"><div className="eyebrow">Selected decision</div><h2>{pretty(chosen.agent)}</h2><p><strong>Decision</strong> · {pretty(chosen.action)}</p><p><strong>Reason</strong> · {chosen.summary}</p><p className="muted">Uncertainty · {chosen.uncertainty}</p>
+              <p className="muted">Select a record below to see the evidence this agent cited.</p>
               <div className="chips">{chosen.evidence_ids.map(id=><button key={id} onClick={()=>setEvidence(id)}>{id}</button>)}</div>
-              {evidence && <><pre>{JSON.stringify(result.evidence[evidence] || (evidence==="SIM_BASELINE" ? result.baseline : evidence==="SIM_CHOSEN" ? experiment?.metrics : evidence==="SIM_EXTREME" ? experiment?.extreme : {record:evidence}),null,2)}</pre>
+              {evidence && <><RecordFields record={result.evidence[evidence] || (evidence==="SIM_BASELINE" ? result.baseline : evidence==="SIM_CHOSEN" ? result.tested[result.selected]?.metrics : evidence==="SIM_EXTREME" ? result.tested[result.selected]?.extreme : {record:evidence})}/>
                 {sim?.incidents.some(i=>i.id===evidence) && <button onClick={()=>{setGraphIncident(evidence);go("graph");}}>Trace this incident <Icon name="arrow" size={15}/></button>}
                 {sim?.drain_cells.some(c=>c.id===evidence) && <button onClick={()=>{setSelected(evidence);go("city");}}>Locate in city <Icon name="pin" size={15}/></button>}</>}
               <details><summary>Decision metadata</summary><pre>{JSON.stringify(chosen,null,2)}</pre></details></div>}
           </>}
-          {!running && <details className="panel"><summary>Start another investigation</summary>{controls}</details>}
+          {!running && !setupOpen && <button onClick={()=>{setSetupOpen(true);window.scrollTo({top:0,behavior:"smooth"});}}>Set up another investigation</button>}
         </>}
       </>}
       {view==="graph" && (!result ? empty : <EvidenceGraph city={city} sim={baselineSim} result={result} initialIncident={graphIncident} onLocate={id=>{setPreview(false);setSelected(id);go("city");}}/>)}
