@@ -7,6 +7,8 @@ import { api, money, pretty, type Runtime, type Weather } from "./api";
 import preview from "../city/preview.json";
 import { ReviewTools, RootSurvey } from "./ReviewTools";
 import { FindingEvidence } from "./FindingEvidence";
+import { TeamStudio } from "./TeamStudio";
+import { AssurancePanel } from "./AssurancePanel";
 import "./planner.css";
 import "./mapStudio.css";
 
@@ -108,6 +110,7 @@ export function PlannerStudio({city,runtime,online,onRetry}:{city:MasterplanData
   const [sceneRetry,setSceneRetry]=useState(0);
   const [panelOpen,setPanelOpen]=useState(true);
   const [tool,setTool]=useState<"log"|"blind"|null>(null);
+  const [teamOpen,setTeamOpen]=useState(false);
   const [directory,setDirectory]=useState(false), [residentQuery,setResidentQuery]=useState("");
   const [showNames,setShowNames]=useState(true), [observationId,setObservationId]=useState("");
   const [showActivities,setShowActivities]=useState(true);
@@ -381,6 +384,13 @@ export function PlannerStudio({city,runtime,online,onRetry}:{city:MasterplanData
     setLayer(n===0?"residents":n===1?"issues":"verified");
     if(n>=2 && !issue && investigation)setSelected(investigation.issue_id);
   }
+  function openTeamReview(id:string){
+    const record=session?.investigations.find(i=>i.id===id);
+    if(!record)return;
+    setActiveInvestigation(id);setSelected(record.issue_id);setPlan("");setDecisionIndex(0);
+    setTeamOpen(false);setDirectory(false);setFollowId("");setPlaying(false);setStep(2);
+    setLayer("verified");setShowEvidence(true);setFindingPlaying(false);setPanelOpen(true);setView("current");
+  }
   async function evaluate() {
     if(!session)return;
     try{setScore(await request<Score>(`/sessions/${session.id}/score`,{findings}));}catch(e){setError((e as Error).message);}
@@ -395,6 +405,7 @@ export function PlannerStudio({city,runtime,online,onRetry}:{city:MasterplanData
     <header className="planner-header"><div className="planner-brand"><span>✦</span> CIVORA <small>Planning studio</small></div>
       <div className="planner-location"><i/> Behala <span>· Synthetic city</span></div>
       <button className="directory-toggle" disabled={!session} onClick={()=>{clearReplay();if(followId)setPlaying(true);setFollowId("");setHeldEncounter(null);setDirectory(true);setSelected("");setPanelOpen(true);}}>Residents</button>
+      <button className="teams-toggle" disabled={!session} onClick={()=>setTeamOpen(true)}>Team studio</button>
       <button disabled={!session} onClick={()=>setTool("log")}>Activity log</button>
       <button disabled={!session} onClick={()=>setTool("blind")}>Blind test</button>
       <button className={"connection-pill "+(online?"connected":"")} onClick={onRetry} title="Reconnect to city service"><i/>{online?"City online":"Reconnect"}</button>
@@ -623,6 +634,7 @@ export function PlannerStudio({city,runtime,online,onRetry}:{city:MasterplanData
             <details><summary>Cost breakdown and limits</summary>{proposal.cost.items.map(c=><div className="plan-change" key={c.item}>
               <strong>{c.item} · {money(c.total_inr)}</strong><span>{c.quantity} × {money(c.unit_rate_inr)}</span><span>{c.reason}</span></div>)}
               <p>{proposal.cost.basis}</p><p>{proposal.tradeoffs.residual_risk_note}</p></details>
+            {session && <AssurancePanel sessionId={session.id} slot={displaySlot} design={proposal.id}/>}
               {investigation?.status==="review" && <><label>Planner note<textarea value={note} onChange={e=>setNote(e.target.value)} placeholder="Optional review note"/></label>
               <div className="planner-actions plan-review-actions">
                 {needsOverride && <div className="approval-note">
@@ -673,6 +685,10 @@ export function PlannerStudio({city,runtime,online,onRetry}:{city:MasterplanData
         <p key={i}>{pretty(h.decision)} · {session.issues.find(x=>x.id===h.issue_id)?.title || "Earlier issue"} {h.note && `· ${h.note}`}</p>)}</section></details>}
       {session && tool && <ReviewTools key={tool} tool={tool} session={session} minute={minute} modelAvailable={!!runtime?.installed} onClose={()=>setTool(null)}
         onIssue={(id,observation)=>{select(id);if(observation)setObservationId(observation);}}/>}
+      {session && teamOpen && <TeamStudio session={session} runtime={runtime} minute={minute} activeId={investigation?.id || ""}
+        onClose={()=>setTeamOpen(false)} onReview={openTeamReview}
+        onReports={()=>{setTeamOpen(false);navigate(1);}}
+        onFollow={id=>{setTeamOpen(false);followResident(id);}}/>}
     </main>
   </div>;
 }

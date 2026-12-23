@@ -282,6 +282,7 @@ def simulate_masterplan(
     blocked_road_ids: list[str] | None = None,
     rain_duration_min: int = 35,
     intervention_patch: dict[str, Any] | None = None,
+    rain_override_mm_hr: float | None = None,
 ) -> dict[str, Any]:
     mp = load_masterplan()
     presets = mp["design_presets"]
@@ -289,6 +290,10 @@ def simulate_masterplan(
     cfg = _merge_patch(base_preset, intervention_patch)
 
     rain_mm_hr = WEATHER_RAIN_MM_HR.get(weather, WEATHER_RAIN_MM_HR["monsoon"])
+    if rain_override_mm_hr is not None:
+        if not 0 <= rain_override_mm_hr <= 200:
+            raise ValueError("Rain intensity must be between 0 and 200 mm/h")
+        rain_mm_hr = rain_override_mm_hr
     tcfg = TIME_CONFIG.get(time_of_day, TIME_CONFIG["morning"])
     blocked_set = set(blocked_road_ids or [])
     eval_min = min(max(rain_duration_min, 0), 60)
@@ -513,7 +518,7 @@ def simulate_masterplan(
     narrow_road = next((r for r in road_states if r["id"] == "ROAD_005" and r["ambulance_width_fail"]), None)
     if narrow_road:
         em = node_map["N_EAST_M"]
-        # SINGLE SOURCE OF TRUTH: Sync Vikram Mitra (R-010) status with the ambulance bottleneck!
+        # SINGLE SOURCE OF TRUTH: Sync Arjun Mitra (R-010) status with the ambulance bottleneck!
         for rr in resident_results:
             if rr["id"] == "R-010" and rr["status"] == "CLEAR":
                 rr["status"] = "REROUTED"
@@ -526,7 +531,7 @@ def simulate_masterplan(
             "type": "AMBULANCE_WIDTH_BOTTLENECK",
             "severity": "CRITICAL",
             "resident_id": "R-010",
-            "resident_name": "Vikram Mitra",
+            "resident_name": "Arjun Mitra",
             "resident_role": "Ambulance Paramedic",
             "destination_label": "Chabi Primary Health Annex",
             "node_id": "N_EAST_M",

@@ -86,7 +86,7 @@ def implementation_inventory() -> str:
     lines = ["## Appendix C. Core implementation reference", "",
              "Signatures and descriptions below are extracted from the current Python source. "
              "Line numbers refer to the checked-in file at generation time.", ""]
-    files = ["planning/scenario.py", "planning/evaluation.py", "planning/investigation.py",
+    files = ["planning/scenario.py", "planning/evaluation.py", "planning/assurance.py", "planning/investigation.py",
              "planning/api.py", "sim/masterplan_engine.py", "agent_lab/workflow.py"]
     for relative in files:
         file = ROOT / "backend/app" / relative

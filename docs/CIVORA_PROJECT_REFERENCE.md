@@ -630,6 +630,14 @@ The planner's local model adapter has its own request handling. The older provid
 
 Tests establish behavior under their fixtures. They do not establish field accuracy or complete browser interaction coverage. Inspect test source for exact assertions and any mocked model calls.
 
+## 20. Stable version 1 additions
+
+Team Studio is a full-screen workspace opened from the dashboard. It shows investigation roles, recorded decisions and evidence, plus resident profiles and a link to follow a person on the map. The model status describes local availability. Individual records identify the decision provider.
+
+Compare plans includes a rainfall sensitivity experiment and mobility-group results. The baseline and selected design are simulated at matched rainfall intensities. The ranges are illustrative and carry no probability. The separate masterplan engine supplies these metrics, which can differ from the dashboard's journey observer.
+
+The field check accepts user-supplied road measurements with rainfall, elapsed storm time and source. It calculates depth error, bias and threshold agreement and saves the result in the session. The application cannot independently verify the measurement source.
+
 ## Appendix A. HTTP route inventory
 
 These routes are declared in the main backend. The source location points to the handler definition. The OpenAPI page provides the complete request and response schemas. Separate applications have their own APIs and are not mounted here.
@@ -730,20 +738,23 @@ These routes are declared in the main backend. The source location points to the
 
 ### backend/app/planning/api.py
 
-- POST /api/v1/planning/sessions — deploy(), line 84.
-- GET /api/v1/planning/sessions/{session_id} — session(), line 97.
-- POST /api/v1/planning/sessions/{session_id}/verify — verify(), line 116.
-- POST /api/v1/planning/sessions/{session_id}/investigate — start_investigation(), line 132.
-- POST /api/v1/planning/sessions/{session_id}/review — review(), line 172.
-- POST /api/v1/planning/sessions/{session_id}/score — score(), line 203.
-- GET /api/v1/planning/sessions/{session_id}/observer-score — observer_score(), line 208.
-- GET /api/v1/planning/sessions/{session_id}/root-survey — survey(), line 225.
-- POST /api/v1/planning/sessions/{session_id}/blind-test — run_blind_test(), line 232.
-- GET /api/v1/planning/sessions/{session_id}/blind-test — last_blind_test(), line 240.
-- GET /api/v1/planning/sessions/{session_id}/model-blind-test — model_blind_status(), line 246.
-- POST /api/v1/planning/sessions/{session_id}/model-blind-test — model_blind_test(), line 252.
-- GET /api/v1/planning/sessions/{session_id}/scene — scene(), line 309.
-- GET /api/v1/planning/sessions/{session_id}/journeys — journeys(), line 318.
+- POST /api/v1/planning/sessions — deploy(), line 88.
+- GET /api/v1/planning/sessions/{session_id} — session(), line 101.
+- POST /api/v1/planning/sessions/{session_id}/verify — verify(), line 120.
+- POST /api/v1/planning/sessions/{session_id}/investigate — start_investigation(), line 136.
+- POST /api/v1/planning/sessions/{session_id}/review — review(), line 176.
+- POST /api/v1/planning/sessions/{session_id}/score — score(), line 207.
+- GET /api/v1/planning/sessions/{session_id}/observer-score — observer_score(), line 212.
+- GET /api/v1/planning/sessions/{session_id}/root-survey — survey(), line 229.
+- POST /api/v1/planning/sessions/{session_id}/blind-test — run_blind_test(), line 236.
+- GET /api/v1/planning/sessions/{session_id}/blind-test — last_blind_test(), line 244.
+- GET /api/v1/planning/sessions/{session_id}/model-blind-test — model_blind_status(), line 250.
+- POST /api/v1/planning/sessions/{session_id}/model-blind-test — model_blind_test(), line 256.
+- GET /api/v1/planning/sessions/{session_id}/scene — scene(), line 313.
+- GET /api/v1/planning/sessions/{session_id}/journeys — journeys(), line 322.
+- GET /api/v1/planning/sessions/{session_id}/stress-test — run_stress_test(), line 332.
+- POST /api/v1/planning/sessions/{session_id}/field-check — run_field_check(), line 352.
+- GET /api/v1/planning/sessions/{session_id}/field-check — last_field_check(), line 365.
 
 
 ## Appendix B. Source file inventory
@@ -793,6 +804,8 @@ The following inventory lists application source and test files. Generated bundl
 - civora/src/three/StoryScene.tsx
 - civora/src/three/WorldState.tsx
 - civora/src/workspace/api.ts
+- civora/src/workspace/assurance.css
+- civora/src/workspace/AssurancePanel.tsx
 - civora/src/workspace/EvidenceGraph.tsx
 - civora/src/workspace/FindingEvidence.tsx
 - civora/src/workspace/GuidedStory.tsx
@@ -805,6 +818,8 @@ The following inventory lists application source and test files. Generated bundl
 - civora/src/workspace/RecordFields.tsx
 - civora/src/workspace/reviewTools.css
 - civora/src/workspace/ReviewTools.tsx
+- civora/src/workspace/teamStudio.css
+- civora/src/workspace/TeamStudio.tsx
 - civora/src/workspace/workspace.css
 - civora/src/workspace/Workspace.tsx
 
@@ -846,6 +861,7 @@ The following inventory lists application source and test files. Generated bundl
 - backend/app/ml/redesign_ranker.py
 - backend/app/planning/__init__.py
 - backend/app/planning/api.py
+- backend/app/planning/assurance.py
 - backend/app/planning/evaluation.py
 - backend/app/planning/investigation.py
 - backend/app/planning/scenario.py
@@ -968,6 +984,12 @@ Signatures and descriptions below are extracted from the current Python source. 
   Generate latent conditions, corrupt observations, freeze predictions, then score.
 - score_trial(cases: list[dict], scope: str) — line 84.
 
+### backend/app/planning/assurance.py
+
+- groups(residents) — line 5.
+- stress_test(weather, slot, design) — line 17.
+- field_check(samples) — line 34.
+
 ### backend/app/planning/investigation.py
 
 - changes(before: dict, after: dict) — line 8.
@@ -978,31 +1000,36 @@ Signatures and descriptions below are extracted from the current Python source. 
 
 ### backend/app/planning/api.py
 
-- create(record: dict) — line 28.
-- read(session_id: str) — line 35.
-- update(session_id: str, fn) — line 45.
-- public(record: dict, minute: float) — line 56.
-- Class CreateRequest — line 79.
-- deploy(req: CreateRequest) — line 84.
-- session(session_id: str, minute: float=420) — line 97.
-- Class IssueRequest — line 103.
-- visible_issue(record: dict, req: IssueRequest) — line 108.
-- verify(session_id: str, req: IssueRequest) — line 116.
-- Class InvestigateRequest — line 126.
-- start_investigation(session_id: str, req: InvestigateRequest) — line 132.
-- Class ReviewRequest — line 163.
-- review(session_id: str, req: ReviewRequest, minute: float=1440) — line 172.
-- Class ScoreRequest — line 197.
-- score(session_id: str, req: ScoreRequest) — line 203.
-- observer_score(session_id: str, minute: float=1440) — line 208.
+- create(record: dict) — line 29.
+- read(session_id: str) — line 36.
+- update(session_id: str, fn) — line 46.
+- public(record: dict, minute: float) — line 57.
+- Class CreateRequest — line 83.
+- deploy(req: CreateRequest) — line 88.
+- session(session_id: str, minute: float=420) — line 101.
+- Class IssueRequest — line 107.
+- visible_issue(record: dict, req: IssueRequest) — line 112.
+- verify(session_id: str, req: IssueRequest) — line 120.
+- Class InvestigateRequest — line 130.
+- start_investigation(session_id: str, req: InvestigateRequest) — line 136.
+- Class ReviewRequest — line 167.
+- review(session_id: str, req: ReviewRequest, minute: float=1440) — line 176.
+- Class ScoreRequest — line 201.
+- score(session_id: str, req: ScoreRequest) — line 207.
+- observer_score(session_id: str, minute: float=1440) — line 212.
   Evaluate the scheduled rule observer against all modeled constraints.
-- survey(session_id: str, issue_id: str, minute: float=1440) — line 225.
-- run_blind_test(session_id: str) — line 232.
-- last_blind_test(session_id: str) — line 240.
-- model_blind_status(session_id: str, guarded: bool=False) — line 246.
-- model_blind_test(session_id: str, guarded: bool=False) — line 252.
-- scene(session_id: str, slot: Literal['morning', 'midday', 'evening', 'night'], design: str='design_a') — line 309.
-- journeys(session_id: str, design: str='design_a') — line 318.
+- survey(session_id: str, issue_id: str, minute: float=1440) — line 229.
+- run_blind_test(session_id: str) — line 236.
+- last_blind_test(session_id: str) — line 244.
+- model_blind_status(session_id: str, guarded: bool=False) — line 250.
+- model_blind_test(session_id: str, guarded: bool=False) — line 256.
+- scene(session_id: str, slot: Literal['morning', 'midday', 'evening', 'night'], design: str='design_a') — line 313.
+- journeys(session_id: str, design: str='design_a') — line 322.
+- run_stress_test(session_id: str, slot: Literal['morning', 'midday', 'evening', 'night'], design: str) — line 332.
+- Class DepthSample — line 339.
+- Class FieldCheckRequest — line 346.
+- run_field_check(session_id: str, req: FieldCheckRequest) — line 352.
+- last_field_check(session_id: str) — line 365.
 
 ### backend/app/sim/masterplan_engine.py
 
@@ -1015,10 +1042,10 @@ Signatures and descriptions below are extracted from the current Python source. 
   Conserved conceptual mass-balance with upstream->downstream overland spill.
 - _dist_m(a: dict[str, Any], b: dict[str, Any]) — line 222.
 - _evaluate_disruption_counts_for_depths(mp: dict[str, Any], roads: list[dict[str, Any]], drain_cells_base: dict[str, dict[str, Any]], cell_depths: dict[str, float], clinic_open: bool, boardwalk_enabled: bool, blocked_set: set[str], slot_key: str) — line 226.
-- simulate_masterplan(design_id: str='design_a', weather: str='monsoon', time_of_day: str='morning', blocked_road_ids: list[str] | None=None, rain_duration_min: int=35, intervention_patch: dict[str, Any] | None=None) — line 278.
-- stress_test_dual_storm(design_id: str='opt_b2_balanced', time_of_day: str='morning', blocked_road_ids: list[str] | None=None, intervention_patch: dict[str, Any] | None=None) — line 607.
+- simulate_masterplan(design_id: str='design_a', weather: str='monsoon', time_of_day: str='morning', blocked_road_ids: list[str] | None=None, rain_duration_min: int=35, intervention_patch: dict[str, Any] | None=None, rain_override_mm_hr: float | None=None) — line 278.
+- stress_test_dual_storm(design_id: str='opt_b2_balanced', time_of_day: str='morning', blocked_road_ids: list[str] | None=None, intervention_patch: dict[str, Any] | None=None) — line 612.
   Run BOTH 88 mm/hr Monsoon AND 128 mm/hr Extreme Storm for honest residual-risk checks.
-- compare_designs(weather: str='monsoon', time_of_day: str='morning', blocked_road_ids: list[str] | None=None, target_design_id: str='opt_b2_balanced') — line 630.
+- compare_designs(weather: str='monsoon', time_of_day: str='morning', blocked_road_ids: list[str] | None=None, target_design_id: str='opt_b2_balanced') — line 635.
 
 ### backend/app/agent_lab/workflow.py
 

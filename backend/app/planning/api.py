@@ -16,6 +16,7 @@ from pydantic import BaseModel, Field
 from app.agent_lab.workflow import LocalModel, PACKAGES, runtime_status
 from app.planning.investigation import apply_proposal, investigate
 from app.planning.evaluation import blind_trial, root_survey, score_trial
+from app.planning.assurance import field_check, stress_test
 from app.planning.scenario import SLOTS, build_scenario, collect_issues, constraint, issue_key, score_findings
 from app.sim.masterplan_engine import load_masterplan, simulate_masterplan
 
@@ -55,6 +56,7 @@ def update(session_id: str, fn):
 
 def public(record: dict, minute: float) -> dict:
     scenario = record["scenario"]
+    current_names = {r["id"]: r["name"] for r in load_masterplan()["residents"]}
     issues = collect_issues(scenario, minute)
     for issue in issues:
         issue["status"] = record["verified"].get(issue["id"], "reported")
@@ -70,8 +72,10 @@ def public(record: dict, minute: float) -> dict:
             "shared_moment": {"minute": first_shared["minute"], "issue_id": first_shared["issue_id"]}
             if first_shared and first_shared["minute"] <= minute else (
                 {"minute": first_shared["minute"], "issue_id": None} if first_shared else None),
-            "residents": scenario["residents"], "legs": scenario["legs"],
-            "observations": [o for o in scenario["observations"] if o["minute"] <= minute],
+            "residents": [{**r, "name": current_names.get(r["id"], r["name"])} for r in scenario["residents"]],
+            "legs": scenario["legs"],
+            "observations": [{**o, "name": current_names.get(o["resident_id"], o["name"])}
+                             for o in scenario["observations"] if o["minute"] <= minute],
             "issues": issues, "investigations": [r for r in record["investigations"] if r["issue_id"] in visible],
             "history": record["history"], "catalog": record["catalog"]}
 
@@ -322,3 +326,42 @@ def journeys(session_id: str, design: str = "design_a"):
     if design not in PACKAGES:
         raise HTTPException(400, "Unknown design")
     return build_scenario(record["weather"], design)["legs"]
+
+
+@router.get("/sessions/{session_id}/stress-test")
+def run_stress_test(session_id: str, slot: Literal["morning", "midday", "evening", "night"], design: str):
+    record = read(session_id)
+    if design not in PACKAGES:
+        raise HTTPException(400, "Choose a supported proposal")
+    return stress_test(record["weather"], slot, design)
+
+
+class DepthSample(BaseModel):
+    road_id: str = Field(min_length=1, max_length=40)
+    rain_mm_hr: float = Field(ge=0, le=200, allow_inf_nan=False)
+    measured_depth_mm: float = Field(ge=0, le=3000, allow_inf_nan=False)
+    storm_minute: int = Field(default=35, ge=0, le=60)
+
+
+class FieldCheckRequest(BaseModel):
+    source: str = Field(min_length=1, max_length=300)
+    samples: list[DepthSample] = Field(min_length=1, max_length=25)
+
+
+@router.post("/sessions/{session_id}/field-check")
+def run_field_check(session_id: str, req: FieldCheckRequest):
+    read(session_id)
+    if not req.source.strip():
+        raise HTTPException(422, "Describe the measurement source")
+    try:
+        result = {**field_check(req.samples), "source": req.source, "recorded_at": time.time()}
+    except ValueError as exc:
+        raise HTTPException(422, str(exc)) from exc
+    update(session_id, lambda record: record.setdefault("field_checks", []).append(result))
+    return result
+
+
+@router.get("/sessions/{session_id}/field-check")
+def last_field_check(session_id: str):
+    checks = read(session_id).get("field_checks", [])
+    return checks[-1] if checks else None

@@ -133,6 +133,8 @@ The route observer test uses 48 cases. The optional local AI tests use six cases
 
 ## Upgrade priorities
 
+The current version adds a matched rainfall stress test, mobility-group comparisons and a user-supplied field measurement check in Compare plans. These provide a way to collect evidence. Independent validation and calibrated uncertainty estimates still require real measurements.
+
 | Priority | Upgrade | Acceptance evidence |
 | --- | --- | --- |
 | Next round | Validate a small real area | Compare predicted restrictions with independent observations and report errors |

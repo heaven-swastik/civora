@@ -103,7 +103,7 @@
 
   "residents": [
     {
-      "id": "R-001", "name": "Maya Sen", "age": 9, "role": "School Student", "household": "HH_01",
+      "id": "R-001", "name": "Ira Sen", "age": 9, "role": "School Student", "household": "HH_01",
       "house_no": "H-102 · Subarna Terrace", "building_id": "BLDG_004", "job": "Class 4 Student (Behala Model Primary)",
       "lifestyle": "Assisted School Walker", "decision_priority": "Child Safety First", "risk_tolerance": "LOW",
       "daily_routine": "08:42 School → 13:15 School → 17:45 Home → 22:30 Home",
@@ -112,7 +112,7 @@
       "home_node": "N_COMM_S", "dest_morning": "N_SCHOOL_N", "dest_midday": "N_SCHOOL_N", "dest_evening": "N_COMM_S", "dest_night": "N_COMM_S", "walk_speed_mps": 1.15, "mobility": "child_assisted", "color": "#e07a5f", "coat": "#3d405b", "height": 1.38
     },
     {
-      "id": "R-002", "name": "Priya Sen", "age": 37, "role": "Working Parent", "household": "HH_01",
+      "id": "R-002", "name": "Aranya Sen", "age": 37, "role": "Working Parent", "household": "HH_01",
       "house_no": "H-102 · Subarna Terrace", "building_id": "BLDG_004", "job": "Retail Bank Operations Officer",
       "lifestyle": "Caregiver & Peak Commuter", "decision_priority": "School-Run Reliability", "risk_tolerance": "LOW",
       "daily_routine": "08:42 School Drop → 13:15 Market → 17:45 School Pickup → 22:30 Home",
@@ -121,7 +121,7 @@
       "home_node": "N_COMM_S", "dest_morning": "N_SCHOOL_N", "dest_midday": "N_MKT", "dest_evening": "N_SCHOOL_N", "dest_night": "N_COMM_S", "walk_speed_mps": 1.40, "mobility": "standard", "color": "#2a9d8f", "coat": "#264653", "height": 1.66
     },
     {
-      "id": "R-003", "name": "Bimal Roy", "age": 72, "role": "Retired BP Patient", "household": "HH_02",
+      "id": "R-003", "name": "Devendra Roy", "age": 72, "role": "Retired BP Patient", "household": "HH_02",
       "house_no": "H-301 · Eastgate Homes", "building_id": "BLDG_005", "job": "Retired PWD Civil Engineer",
       "lifestyle": "Slow-Mobility Senior", "decision_priority": "Zero Slip Risk & Clinic Access", "risk_tolerance": "LOW",
       "daily_routine": "08:42 Plaza Walk → 13:15 Chabi Clinic → 17:45 Clinic Check → 22:30 Hosp. Exit",
@@ -130,7 +130,7 @@
       "home_node": "N_EAST_S", "dest_morning": "N_PLAZA_S", "dest_midday": "N_EAST_N", "dest_evening": "N_EAST_N", "dest_night": "N_HWY_W", "walk_speed_mps": 0.80, "mobility": "slow_cane", "color": "#c0392b", "coat": "#4a4e69", "height": 1.68
     },
     {
-      "id": "R-004", "name": "Rohan Das", "age": 32, "role": "Delivery Commuter", "household": "HH_03",
+      "id": "R-004", "name": "Zayan Das", "age": 32, "role": "Delivery Commuter", "household": "HH_03",
       "house_no": "H-204 · Parnashree Heights", "building_id": "BLDG_003", "job": "Tech Logistics & Field Coordinator",
       "lifestyle": "Office + Evening Social Commuter", "decision_priority": "Time & Route Predictability", "risk_tolerance": "MEDIUM",
       "daily_routine": "08:42 Tech Park / Market → 13:15 East Spine → 19:30 Parkside Cafe → 22:30 Hosp. Exit",
@@ -139,7 +139,7 @@
       "home_node": "N_WEST_S", "dest_morning": "N_MKT", "dest_midday": "N_EAST_M", "dest_evening": "N_WEST_S", "dest_night": "N_HWY_W", "walk_speed_mps": 1.55, "mobility": "standard", "color": "#457b9d", "coat": "#1d3557", "height": 1.75
     },
     {
-      "id": "R-005", "name": "Ananya Das", "age": 29, "role": "Expecting Mother", "household": "HH_03",
+      "id": "R-005", "name": "Tara Das", "age": 29, "role": "Expecting Mother", "household": "HH_03",
       "house_no": "H-204 · Parnashree Heights", "building_id": "BLDG_003", "job": "Junior Urban Architect (Maternity Leave)",
       "lifestyle": "Maternal Care Priority", "decision_priority": "Reliable 24×7 Clinic Access", "risk_tolerance": "LOW",
       "daily_routine": "08:42 Chabi Clinic → 13:15 Home Rest → 17:45 Plaza Walk → 22:30 Hosp. Exit",
@@ -148,7 +148,7 @@
       "home_node": "N_WEST_S", "dest_morning": "N_EAST_N", "dest_midday": "N_WEST_S", "dest_evening": "N_PLAZA_S", "dest_night": "N_HWY_W", "walk_speed_mps": 0.95, "mobility": "maternal_priority", "color": "#d89b52", "coat": "#6d597a", "height": 1.63
     },
     {
-      "id": "R-006", "name": "Aarav Ghosh", "age": 8, "role": "School Student", "household": "HH_04",
+      "id": "R-006", "name": "Kabir Ghosh", "age": 8, "role": "School Student", "household": "HH_04",
       "house_no": "H-302 · Eastgate Homes", "building_id": "BLDG_005", "job": "Class 3 Student (Behala Model Primary)",
       "lifestyle": "Parent-Escorted Child", "decision_priority": "Safe Dry Footpath", "risk_tolerance": "LOW",
       "daily_routine": "08:42 School → 13:15 School → 17:45 Home → 22:30 Home",
@@ -157,7 +157,7 @@
       "home_node": "N_EAST_S", "dest_morning": "N_SCHOOL_N", "dest_midday": "N_SCHOOL_N", "dest_evening": "N_EAST_S", "dest_night": "N_EAST_S", "walk_speed_mps": 1.12, "mobility": "child_assisted", "color": "#f4a261", "coat": "#2b2d42", "height": 1.35
     },
     {
-      "id": "R-007", "name": "Meera Ghosh", "age": 35, "role": "Teacher", "household": "HH_04",
+      "id": "R-007", "name": "Avni Ghosh", "age": 35, "role": "Teacher", "household": "HH_04",
       "house_no": "H-302 · Eastgate Homes", "building_id": "BLDG_005", "job": "Primary School Mathematics Teacher",
       "lifestyle": "Dual-Shift Educator & Parent", "decision_priority": "On-Time School Opening", "risk_tolerance": "MEDIUM",
       "daily_routine": "08:42 School → 13:15 School → 17:45 Market → 22:30 Home",
@@ -166,7 +166,7 @@
       "home_node": "N_EAST_S", "dest_morning": "N_SCHOOL_N", "dest_midday": "N_SCHOOL_N", "dest_evening": "N_MKT", "dest_night": "N_EAST_S", "walk_speed_mps": 1.38, "mobility": "standard", "color": "#52796f", "coat": "#354f52", "height": 1.64
     },
     {
-      "id": "R-008", "name": "Dr. Amit Bose", "age": 45, "role": "Annex Physician", "household": "HH_05",
+      "id": "R-008", "name": "Dr. Neel Bose", "age": 45, "role": "Annex Physician", "household": "HH_05",
       "house_no": "H-108 · Banyan Court A", "building_id": "BLDG_001", "job": "General Physician (Chabi Primary Annex)",
       "lifestyle": "Clinical Duty Commuter", "decision_priority": "Clinic Shift Continuity", "risk_tolerance": "HIGH",
       "daily_routine": "08:42 Clinic → 13:15 Clinic → 17:45 Clinic → 22:30 Home",
@@ -175,7 +175,7 @@
       "home_node": "N_WEST_N", "dest_morning": "N_EAST_N", "dest_midday": "N_EAST_N", "dest_evening": "N_EAST_N", "dest_night": "N_WEST_N", "walk_speed_mps": 1.42, "mobility": "standard", "color": "#eae5da", "coat": "#2b3a4a", "height": 1.76
     },
     {
-      "id": "R-009", "name": "Kamala Devi", "age": 76, "role": "Solo Senior", "household": "HH_06",
+      "id": "R-009", "name": "Aditi Devi", "age": 76, "role": "Solo Senior", "household": "HH_06",
       "house_no": "H-401 · Shyamal Enclave", "building_id": "BLDG_006", "job": "Retired School Librarian",
       "lifestyle": "Independent Vulnerable Senior", "decision_priority": "Zero Fall Risk & Independence", "risk_tolerance": "LOW",
       "daily_routine": "08:42 Market → 13:15 Chabi Clinic → 17:45 Clinic → 22:30 Hosp. Exit",
@@ -184,7 +184,7 @@
       "home_node": "N_FAR_E", "dest_morning": "N_MKT", "dest_midday": "N_EAST_N", "dest_evening": "N_EAST_N", "dest_night": "N_HWY_W", "walk_speed_mps": 0.72, "mobility": "wheelchair_or_slow", "color": "#9e2a2b", "coat": "#540b0e", "height": 1.56
     },
     {
-      "id": "R-010", "name": "Vikram Mitra", "age": 34, "role": "Ambulance Paramedic", "household": "HH_07",
+      "id": "R-010", "name": "Arjun Mitra", "age": 34, "role": "Ambulance Paramedic", "household": "HH_07",
       "house_no": "DEPOT-01 · Diamond Harbour Gate", "building_id": "HOSP_GATE", "job": "Emergency Paramedic (AMB-01 Driver)",
       "lifestyle": "24×7 Golden-Hour Responder", "decision_priority": "Golden-Hour Ambulance Clearance", "risk_tolerance": "MEDIUM",
       "daily_routine": "08:42 Clinic Run → 13:15 School Standby → 17:45 Eastgate → 22:30 Eastgate",
@@ -193,7 +193,7 @@
       "home_node": "N_HWY_W", "dest_morning": "N_EAST_N", "dest_midday": "N_SCHOOL_N", "dest_evening": "N_EAST_S", "dest_night": "N_EAST_S", "walk_speed_mps": 1.60, "mobility": "emergency_vehicle", "color": "#e63946", "coat": "#1d3557", "height": 1.78
     },
     {
-      "id": "R-011", "name": "Tapan Paul", "age": 52, "role": "Grocer", "household": "HH_08",
+      "id": "R-011", "name": "Farhan Paul", "age": 52, "role": "Grocer", "household": "HH_08",
       "house_no": "H-105 · Subarna Terrace", "building_id": "BLDG_004", "job": "Vegetable & Provision Merchant (Chowrasta)",
       "lifestyle": "Early-Market Trader", "decision_priority": "Cart Access & Dry Stock", "risk_tolerance": "HIGH",
       "daily_routine": "08:42 Market → 13:15 Market → 17:45 Market → 22:30 Home",
@@ -202,7 +202,7 @@
       "home_node": "N_COMM_S", "dest_morning": "N_MKT", "dest_midday": "N_MKT", "dest_evening": "N_MKT", "dest_night": "N_COMM_S", "walk_speed_mps": 1.25, "mobility": "standard", "color": "#606c38", "coat": "#283618", "height": 1.70
     },
     {
-      "id": "R-012", "name": "Ritika Nair", "age": 24, "role": "Nurse", "household": "HH_09",
+      "id": "R-012", "name": "Sia Nair", "age": 24, "role": "Nurse", "household": "HH_09",
       "house_no": "H-210 · Banyan Court B", "building_id": "BLDG_002", "job": "Staff Nurse (Chabi Annex & Vidyasagar)",
       "lifestyle": "Shift Healthcare Worker", "decision_priority": "Fast Shift Handover", "risk_tolerance": "HIGH",
       "daily_routine": "08:42 Clinic → 13:15 Clinic → 17:45 Hosp. Exit → 22:30 Home",
@@ -211,7 +211,7 @@
       "home_node": "N_PLAZA_N", "dest_morning": "N_EAST_N", "dest_midday": "N_EAST_N", "dest_evening": "N_HWY_W", "dest_night": "N_PLAZA_N", "walk_speed_mps": 1.48, "mobility": "standard", "color": "#3a86ff", "coat": "#1b263b", "height": 1.65
     },
     {
-      "id": "R-013", "name": "Subrata Roy", "age": 41, "role": "Shop Owner", "household": "HH_02",
+      "id": "R-013", "name": "Rishi Roy", "age": 41, "role": "Shop Owner", "household": "HH_02",
       "house_no": "H-301 · Eastgate Homes", "building_id": "BLDG_005", "job": "Hardware & Electricals Shopkeeper",
       "lifestyle": "Local Small Business Owner", "decision_priority": "Customer Footfall & Delivery", "risk_tolerance": "MEDIUM",
       "daily_routine": "08:42 Market → 13:15 Market → 17:45 Home → 22:30 Home",
@@ -220,7 +220,7 @@
       "home_node": "N_EAST_S", "dest_morning": "N_MKT", "dest_midday": "N_MKT", "dest_evening": "N_EAST_S", "dest_night": "N_EAST_S", "walk_speed_mps": 1.32, "mobility": "standard", "color": "#bc6c25", "coat": "#3e2723", "height": 1.72
     },
     {
-      "id": "R-014", "name": "Nisha Pal", "age": 19, "role": "College Student", "household": "HH_10",
+      "id": "R-014", "name": "Myra Pal", "age": 19, "role": "College Student", "household": "HH_10",
       "house_no": "H-112 · Banyan Court A", "building_id": "BLDG_001", "job": "B.Sc. Computer Science Student",
       "lifestyle": "Metro & Evening Hangout Commuter", "decision_priority": "Fast Transit + Social Access", "risk_tolerance": "HIGH",
       "daily_routine": "08:42 Metro/Hwy → 13:15 Comm. Hall → 17:45 Plaza/Cafe → 22:30 Home",
@@ -229,7 +229,7 @@
       "home_node": "N_WEST_N", "dest_morning": "N_HWY_W", "dest_midday": "N_COMM_S", "dest_evening": "N_PLAZA_S", "dest_night": "N_WEST_N", "walk_speed_mps": 1.48, "mobility": "standard", "color": "#8338ec", "coat": "#2f2a44", "height": 1.62
     },
     {
-      "id": "R-015", "name": "Dipak Kundu", "age": 61, "role": "Evening Walker", "household": "HH_11",
+      "id": "R-015", "name": "Indranil Kundu", "age": 61, "role": "Evening Walker", "household": "HH_11",
       "house_no": "H-212 · Banyan Court B", "building_id": "BLDG_002", "job": "Retired Postal Supervisor",
       "lifestyle": "Active Senior / Plaza Guardian", "decision_priority": "Preserving Green Plaza Space", "risk_tolerance": "LOW",
       "daily_routine": "08:42 Plaza → 13:15 Market → 17:45 Plaza → 22:30 Clinic",
@@ -238,7 +238,7 @@
       "home_node": "N_PLAZA_N", "dest_morning": "N_PLAZA_S", "dest_midday": "N_MKT", "dest_evening": "N_PLAZA_S", "dest_night": "N_EAST_N", "walk_speed_mps": 1.05, "mobility": "standard_senior", "color": "#457b9d", "coat": "#333533", "height": 1.69
     },
     {
-      "id": "R-016", "name": "Sana Khatun", "age": 27, "role": "Community Volunteer", "household": "HH_12",
+      "id": "R-016", "name": "Noor Khatun", "age": 27, "role": "Community Volunteer", "household": "HH_12",
       "house_no": "H-403 · Shyamal Enclave", "building_id": "BLDG_006", "job": "Ward 130 Civic Youth Volunteer",
       "lifestyle": "Neighborhood Coordinator", "decision_priority": "Equity Across Vulnerable Residents", "risk_tolerance": "HIGH",
       "daily_routine": "08:42 Comm. Hall → 13:15 School → 17:45 Comm. Hall → 22:30 Home",

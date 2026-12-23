@@ -1,0 +1,16 @@
+.assurance-panel{display:grid;gap:9px;background:#23383d;border:1px solid #536b67;border-radius:14px;padding:12px}
+.assurance-heading small{color:#a0dbc5;text-transform:uppercase;letter-spacing:.1em;font-size:10px}
+.assurance-heading h3{font-size:17px;margin:3px 0;color:#f4f6ef}
+.assurance-panel p,.assurance-panel small{color:#c9d9d5!important}
+.assurance-panel details{border-top:1px solid #526963;padding-top:8px}
+.assurance-panel details[open]{display:grid;gap:8px}
+.assurance-panel details label{margin:8px 0}
+.assurance-panel textarea{min-height:60px;width:100%}
+.assurance-panel button{justify-self:start}
+.stress-options{display:flex;gap:5px;flex-wrap:wrap}
+.stress-options button.active{background:#a0dbc5;color:#17352b}
+.stress-metrics{display:grid;gap:5px}
+.stress-metrics>div,.field-result{display:grid;gap:3px;background:#30474a;border-radius:9px;padding:8px}
+.group-row{display:grid;gap:3px;padding:7px 0;border-bottom:1px solid #536b67;font-size:12px}
+.group-row span,.assurance-note{color:#c9d9d5;font-size:12px}
+.assurance-error{color:#ffd3bd!important}

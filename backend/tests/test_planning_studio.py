@@ -184,3 +184,26 @@ def test_planner_override_requires_reason_and_records_selected_design(tmp_path, 
         history = response.json()["history"][-1]
         assert history["human_override"] is True
         assert history["outcome"]["design_id"] == "second"
+
+
+def test_stress_and_field_measurements(tmp_path, monkeypatch):
+    monkeypatch.setattr(api, "DB", tmp_path / "planner.sqlite3")
+    app = FastAPI()
+    app.include_router(api.router)
+    with TestClient(app) as client:
+        session = client.post("/api/v1/planning/sessions", json={"weather": "monsoon"}).json()
+        base = "/api/v1/planning/sessions/" + session["id"]
+        stress = client.get(base + "/stress-test", params={"slot": "morning", "design": "opt_b2_balanced"})
+        assert stress.status_code == 200
+        rows = stress.json()["rows"]
+        assert [r["rain_mm_hr"] for r in rows] == [66, 88, 110]
+        assert sum(g["people"] for g in rows[0]["baseline"]["groups"].values()) == len(session["residents"])
+        assert client.get(base + "/stress-test", params={"slot": "morning", "design": "unknown"}).status_code == 400
+        payload = {"source": "Test fixture", "samples": [
+            {"road_id": "ROAD_005", "rain_mm_hr": 88, "measured_depth_mm": 40, "storm_minute": 35}]}
+        check = client.post(base + "/field-check", json=payload)
+        assert check.status_code == 200
+        assert check.json()["count"] == 1
+        assert client.get(base + "/field-check").json()["source"] == "Test fixture"
+        payload["samples"][0]["road_id"] = "missing"
+        assert client.post(base + "/field-check", json=payload).status_code == 422
